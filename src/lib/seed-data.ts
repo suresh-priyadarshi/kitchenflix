@@ -1,4 +1,5 @@
-import { calculateIndianKitchenScore, type IndianKitchenScore } from './scoring';
+import type { IndianKitchenScore } from '@/db/schema';
+import { calculateIndianKitchenScore } from './scoring';
 
 export interface SeedProduct {
   slug: string;
@@ -6,7 +7,7 @@ export interface SeedProduct {
   categoryName: string;
   brand: string;
   title: string;
-  asin: string;
+  asin: string | null;
   isEditorPick: boolean;
   amazonRating: string;
   amazonReviewCount: number;

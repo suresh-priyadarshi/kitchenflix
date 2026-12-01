@@ -1,5 +1,7 @@
 import type { IndianKitchenScore } from '@/db/schema';
 
+export type { IndianKitchenScore };
+
 export function calculateIndianKitchenScore(input: {
   indianCookingFit: number;
   spaceFit: number;

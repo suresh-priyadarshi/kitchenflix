@@ -3,7 +3,7 @@ import { categories, products } from '@/db/schema';
 import { desc, eq } from 'drizzle-orm';
 import { INITIAL_CATEGORIES, INITIAL_PRODUCTS, type SeedProduct } from './seed-data';
 
-export type ProductRecord = SeedProduct & {
+export type ProductRecord = Omit<SeedProduct, 'asin'> & {
   id?: number;
   asin: string | null;
 };
