@@ -1,4 +1,26 @@
-import { calculateIndianKitchenScore } from './scoring';
+import { calculateIndianKitchenScore, type IndianKitchenScore } from './scoring';
+
+export interface SeedProduct {
+  slug: string;
+  categorySlug: string;
+  categoryName: string;
+  brand: string;
+  title: string;
+  asin: string;
+  isEditorPick: boolean;
+  amazonRating: string;
+  amazonReviewCount: number;
+  currentPrice: number;
+  previousPrice: number;
+  mrp: number;
+  lowestInDays: number;
+  affiliateUrl: string;
+  specs: Record<string, string>;
+  score: IndianKitchenScore;
+  pros: string[];
+  cons: string[];
+  verdict: string;
+}
 
 export const INITIAL_CATEGORIES = [
   { slug: 'air-fryers', name: 'Air Fryers', groupName: 'Cooking', startingPrice: 2490 },
@@ -12,7 +34,7 @@ export const INITIAL_CATEGORIES = [
   { slug: 'induction-cooktops', name: 'Induction Cooktops', groupName: 'Cooking', startingPrice: 1790 },
 ];
 
-export const INITIAL_PRODUCTS = [
+export const INITIAL_PRODUCTS: SeedProduct[] = [
   {
     slug: 'philips-na120-00-air-fryer',
     categorySlug: 'air-fryers',

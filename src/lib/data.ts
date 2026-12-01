@@ -1,36 +1,11 @@
 import { db } from '@/db';
 import { categories, products } from '@/db/schema';
 import { desc, eq } from 'drizzle-orm';
-import { INITIAL_CATEGORIES, INITIAL_PRODUCTS } from './seed-data';
+import { INITIAL_CATEGORIES, INITIAL_PRODUCTS, type SeedProduct } from './seed-data';
 
-export type ProductRecord = {
+export type ProductRecord = SeedProduct & {
   id?: number;
-  slug: string;
-  categorySlug: string;
-  categoryName: string;
-  brand: string;
-  title: string;
   asin: string | null;
-  isEditorPick: boolean;
-  amazonRating: string;
-  amazonReviewCount: number;
-  currentPrice: number;
-  previousPrice: number;
-  mrp: number;
-  lowestInDays: number;
-  affiliateUrl: string;
-  specs: Record<string, string>;
-  score: {
-    indianCookingFit: number;
-    spaceFit: number;
-    powerVoltage: number;
-    serviceWarranty: number;
-    valueForMoney: number;
-    totalScore: number;
-  };
-  pros: string[];
-  cons: string[];
-  verdict: string;
 };
 
 export async function getAllCategories() {
