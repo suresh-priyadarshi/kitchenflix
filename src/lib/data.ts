@@ -35,20 +35,26 @@ export type ProductRecord = {
 
 export async function getAllCategories() {
   try {
+    if (!process.env.DATABASE_URL) {
+      return INITIAL_CATEGORIES.map((c, idx) => ({ id: idx + 1, ...c }));
+    }
     const rows = await db.select().from(categories);
     if (rows.length > 0) return rows;
   } catch {
-    // Fallback to initial seed data if MySQL is not yet connected locally
+    // Fallback to initial seed data if MySQL is unreachable during build
   }
   return INITIAL_CATEGORIES.map((c, idx) => ({ id: idx + 1, ...c }));
 }
 
 export async function getAllProducts(): Promise<ProductRecord[]> {
   try {
+    if (!process.env.DATABASE_URL) {
+      return INITIAL_PRODUCTS;
+    }
     const rows = await db.select().from(products).orderBy(desc(products.id));
     if (rows.length > 0) return rows;
   } catch {
-    // Fallback to initial seed data if MySQL is not yet connected locally
+    // Fallback to initial seed data if MySQL is unreachable during build
   }
   return INITIAL_PRODUCTS;
 }
@@ -60,8 +66,10 @@ export async function getProductsByCategory(categorySlug: string): Promise<Produ
 
 export async function getProductBySlug(slug: string): Promise<ProductRecord | undefined> {
   try {
-    const rows = await db.select().from(products).where(eq(products.slug, slug)).limit(1);
-    if (rows[0]) return rows[0];
+    if (process.env.DATABASE_URL) {
+      const rows = await db.select().from(products).where(eq(products.slug, slug)).limit(1);
+      if (rows[0]) return rows[0];
+    }
   } catch {
     // Fallback
   }

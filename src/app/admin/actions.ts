@@ -84,7 +84,6 @@ export async function saveProductAction(formData: FormData) {
     .map((s) => s.trim())
     .filter(Boolean);
 
-  // Parse "Key: Value" lines into specs JSON
   const specs: Record<string, string> = {};
   String(formData.get('specs') || '')
     .split('\n')

@@ -71,7 +71,6 @@ export default async function AdminDashboardPage({
         </form>
       </div>
 
-      {/* Add / Edit Product Form */}
       <section className="rounded-2xl border border-slate-200 bg-white p-6 md:p-8 shadow-xs">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-bold text-slate-900">
@@ -192,7 +191,6 @@ export default async function AdminDashboardPage({
             />
           </div>
 
-          {/* 5 Score Inputs */}
           <div className="md:col-span-2 rounded-xl bg-slate-50 p-4 border border-slate-200">
             <p className="text-xs font-bold text-slate-800 mb-3">
               Indian Kitchen Score™ Sub-Scores (0 to 100)
@@ -331,7 +329,6 @@ export default async function AdminDashboardPage({
         </form>
       </section>
 
-      {/* Existing Products Table */}
       <section className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
         <div className="p-5 border-b border-slate-200">
           <h2 className="text-lg font-bold text-slate-900">
