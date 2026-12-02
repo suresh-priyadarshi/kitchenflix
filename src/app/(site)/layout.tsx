@@ -72,7 +72,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         )}
 
         <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5">
             <div className="flex items-center gap-6">
               <Link href="/" className="text-lg font-extrabold tracking-tight text-slate-900">
                 {nameRest.length ? (
@@ -137,10 +137,10 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+        <main className="mx-auto max-w-7xl overflow-x-hidden px-3 py-5 sm:px-4 sm:py-8">{children}</main>
 
         <footer className="mt-16 border-t border-slate-200 bg-white py-10 text-sm text-slate-600">
-          <div className="mx-auto max-w-6xl space-y-8 px-4">
+          <div className="mx-auto max-w-7xl space-y-8 px-4">
             <div className="grid gap-8 md:grid-cols-5">
               <div className="md:col-span-2">
                 <p className="text-lg font-extrabold text-slate-900">{s.site_name}</p>

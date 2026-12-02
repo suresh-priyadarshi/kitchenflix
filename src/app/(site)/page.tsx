@@ -26,21 +26,21 @@ export default async function HomePage() {
   const guides = featured.length ? featured : latest;
 
   return (
-    <div className="space-y-14">
-      <section className="rounded-2xl border border-slate-200 bg-white p-8 shadow-xs md:p-12">
+    <div className="space-y-10 md:space-y-14">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-8 md:p-12">
         {s.hero_badge && (
           <span className="inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">{s.hero_badge}</span>
         )}
-        <h1 className="mt-4 max-w-3xl text-3xl font-extrabold tracking-tight text-slate-900 md:text-5xl">{s.hero_title}</h1>
-        <p className="mt-4 max-w-2xl text-base text-slate-600 md:text-lg">{s.hero_subtitle}</p>
-        <div className="mt-6 flex flex-wrap gap-3">
+        <h1 className="mt-4 max-w-3xl text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl md:text-5xl">{s.hero_title}</h1>
+        <p className="mt-3 max-w-2xl text-sm text-slate-600 sm:text-base md:text-lg">{s.hero_subtitle}</p>
+        <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-3">
           {s.hero_primary_label && (
-            <Link href={s.hero_primary_url || '/compare'} className="rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800">
+            <Link href={s.hero_primary_url || '/compare'} className="rounded-xl bg-slate-900 px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-slate-800">
               {s.hero_primary_label}
             </Link>
           )}
           {s.hero_secondary_label && (
-            <Link href={s.hero_secondary_url || '/#price-drops'} className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition hover:bg-slate-50">
+            <Link href={s.hero_secondary_url || '/#price-drops'} className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-center text-sm font-semibold text-slate-800 transition hover:bg-slate-50">
               {s.hero_secondary_label}
               {s.hero_secondary_url.includes('price-drops') ? ` (${drops.length})` : ''}
             </Link>
@@ -54,35 +54,46 @@ export default async function HomePage() {
           <h2 className="text-2xl font-bold text-slate-900">What are you buying?</h2>
           <p className="text-sm text-slate-600">Pick a category to compare every model we list, or buy our pick for most homes.</p>
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {cats.map((c) => (
-            <div key={c.slug} className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 transition hover:border-slate-300">
-              <div>
-                <div className="flex items-start gap-3">
-                  {(c.image || c.pick?.images[0]) && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={c.image || c.pick!.images[0]} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-lg border border-slate-100 object-contain" />
-                  )}
-                  <div className="min-w-0">
-                    <Link href={`/${c.slug}`} className="text-lg font-bold text-slate-900 hover:text-amber-700">{c.name}</Link>
-                    <p className="text-xs text-slate-500">{c.count} models{c.count > 0 ? ` · from ${inr(c.startingPrice)}` : ''}</p>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-5">
+          {cats.map((c) => {
+            const img = c.image || c.pick?.images[0];
+            return (
+              <div key={c.slug} className="flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-slate-300">
+                <Link href={`/${c.slug}`} className="block">
+                  <div className="flex aspect-[4/3] items-center justify-center bg-slate-50">
+                    {img ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={img} alt={c.name} loading="lazy" className="h-full w-full object-contain p-2" />
+                    ) : (
+                      <span className="px-2 text-center text-xs font-semibold text-slate-400">{c.name}</span>
+                    )}
                   </div>
-                </div>
-                {c.pick && (
-                  <div className="mt-4 rounded-lg border border-slate-100 bg-slate-50 p-3">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Our pick · Score {c.pick.score.totalScore}/100</span>
-                    <Link href={`/${c.pick.categorySlug}/${c.pick.slug}`} className="mt-1 block text-sm font-semibold text-slate-900 hover:underline">{c.pick.title}</Link>
-                    <div className="mt-2 flex items-center justify-between">
-                      <span className="text-sm font-bold text-slate-900">{inr(c.pick.currentPrice)}</span>
-                      <a href={c.pick.affiliateUrl} target="_blank" rel="nofollow sponsored noopener" className="rounded-md bg-amber-400 px-2.5 py-1 text-xs font-bold text-slate-950 hover:bg-amber-300">
-                        Buy on Amazon
-                      </a>
+                </Link>
+                <div className="flex flex-1 flex-col p-3">
+                  <Link href={`/${c.slug}`} className="text-sm font-bold leading-snug text-slate-900 hover:text-amber-700 md:text-base">{c.name}</Link>
+                  <p className="mt-0.5 text-[11px] text-slate-500">
+                    {c.count} models{c.count > 0 ? ` · from ${inr(c.startingPrice)}` : ''}
+                  </p>
+                  {c.pick && (
+                    <div className="mt-3 flex flex-1 flex-col justify-between rounded-lg border border-slate-100 bg-slate-50 p-2">
+                      <div>
+                        <span className="text-[10px] font-bold uppercase tracking-wide text-emerald-700">Our pick · {c.pick.score.totalScore}/100</span>
+                        <Link href={`/${c.pick.categorySlug}/${c.pick.slug}`} className="mt-0.5 line-clamp-2 block text-xs font-semibold leading-snug text-slate-900 hover:underline">
+                          {c.pick.title}
+                        </Link>
+                      </div>
+                      <div className="mt-2 flex items-center justify-between gap-1">
+                        <span className="text-xs font-bold text-slate-900 md:text-sm">{inr(c.pick.currentPrice)}</span>
+                        <a href={c.pick.affiliateUrl} target="_blank" rel="nofollow sponsored noopener" className="rounded-md bg-amber-400 px-2 py-1 text-[11px] font-bold text-slate-950 hover:bg-amber-300">
+                          Buy
+                        </a>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
