@@ -127,8 +127,8 @@ export function CategoryListing({ products }: { products: ProductRecord[] }) {
           {list.map((p) => {
             const off = pctOff(p.mrp, p.currentPrice);
             return (
-              <article key={p.slug} className="flex flex-col gap-5 rounded-xl border border-slate-200 bg-white p-5 md:flex-row md:items-center">
-                <div className="flex h-36 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-100 bg-white md:w-36">
+              <article key={p.slug} className="grid grid-cols-[96px_minmax(0,1fr)] gap-x-4 gap-y-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4 md:flex md:items-center md:gap-5 md:p-5">
+                <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-100 bg-white md:h-36 md:w-36">
                   {p.images[0] ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={p.images[0]} alt={p.title} loading="lazy" className="h-full w-full object-contain" />
@@ -158,17 +158,19 @@ export function CategoryListing({ products }: { products: ProductRecord[] }) {
                     Compare
                   </label>
                 </div>
-                <div className="shrink-0 space-y-1.5 md:text-right">
-                  <p className="text-2xl font-extrabold text-slate-900">{inr(p.currentPrice)}</p>
-                  {off > 0 && (
-                    <p className="text-xs text-slate-400">
-                      <span className="line-through">{inr(p.mrp)}</span> <span className="font-bold text-emerald-700">{off}% off</span>
-                    </p>
-                  )}
-                  <a href={p.affiliateUrl} target="_blank" rel="nofollow sponsored noopener" className="inline-block rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-300 transition">
-                    Buy on Amazon
-                  </a>
+                <div className="col-span-2 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 md:block md:shrink-0 md:space-y-1.5 md:border-0 md:pt-0 md:text-right">
                   <div>
+                    <p className="text-xl font-extrabold text-slate-900 md:text-2xl">{inr(p.currentPrice)}</p>
+                    {off > 0 && (
+                      <p className="text-xs text-slate-400">
+                        <span className="line-through">{inr(p.mrp)}</span> <span className="font-bold text-emerald-700">{off}% off</span>
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex flex-col items-end gap-1 md:mt-1.5 md:items-end">
+                    <a href={p.affiliateUrl} target="_blank" rel="nofollow sponsored noopener" className="inline-block rounded-xl bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950 transition hover:bg-amber-300 md:px-5 md:py-2.5">
+                      Buy on Amazon
+                    </a>
                     <Link href={`/${p.categorySlug}/${p.slug}`} className="text-xs font-semibold text-slate-600 hover:underline">Read review →</Link>
                   </div>
                 </div>
@@ -180,7 +182,7 @@ export function CategoryListing({ products }: { products: ProductRecord[] }) {
 
       {compare.length >= 2 && (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 p-3 backdrop-blur-xs">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
             <p className="text-sm font-semibold text-slate-800">{compare.length} selected (max 4)</p>
             <div className="flex gap-2">
               <button onClick={() => setCompare([])} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 cursor-pointer">Clear</button>
