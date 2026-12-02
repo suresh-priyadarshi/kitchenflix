@@ -6,11 +6,12 @@ const globalForDb = globalThis as unknown as {
   pool: mysql.Pool | undefined;
 };
 
-const pool =
+export const pool =
   globalForDb.pool ??
   mysql.createPool({
     uri: process.env.DATABASE_URL,
     connectionLimit: 5, // Safe for Hostinger shared hosting process limits
+    charset: 'utf8mb4',
   });
 
 if (process.env.NODE_ENV !== 'production') {
