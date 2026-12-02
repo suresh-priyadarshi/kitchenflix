@@ -9,6 +9,7 @@ import type { ProductRecord } from '@/lib/types';
 import { faqsToText, specsToText } from '@/lib/form';
 import { fmtDate, inr } from '@/lib/format';
 import { ImageField } from '@/components/ImageField';
+import { RichTextEditor } from '@/components/RichTextEditor';
 import { deleteProductAction, saveProductAction } from '../../actions';
 import {
   AdminShell, Card, Check, ERROR_TEXT, Field, Notice, PageHeader, btnDanger, btnPrimary, inputCls,
@@ -223,8 +224,8 @@ export default async function EditProduct({
             <Field label="Care & maintenance tips (one per line)">
               <textarea name="careTips" rows={6} defaultValue={p?.careTips.join('\n') || ''} className={inputCls} />
             </Field>
-            <Field label="In detail (optional, Markdown)" help="Use ## headings, **bold**, lists. Appears under “In detail”." full>
-              <textarea name="details" rows={6} defaultValue={p?.details || ''} className={inputCls} />
+            <Field label="In detail (optional)" help="Appears under “In detail” on the product page." full>
+              <RichTextEditor name="details" defaultValue={p?.details || ''} minHeight={220} />
             </Field>
             <Field label="FAQs" help="Format: Q: question  then  A: answer, with a blank line between FAQs. Price and service FAQs are added automatically." full>
               <textarea name="faqs" rows={7} defaultValue={p ? faqsToText(p.faqs) : ''} className={`${inputCls} font-mono`} />

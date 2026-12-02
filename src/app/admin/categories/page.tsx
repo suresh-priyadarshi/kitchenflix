@@ -3,6 +3,7 @@ import { requireAdmin } from '@/lib/auth';
 import { getAllProductsAdmin, getCategoriesAdmin } from '@/lib/data';
 import { faqsToText } from '@/lib/form';
 import { ImageField } from '@/components/ImageField';
+import { RichTextEditor } from '@/components/RichTextEditor';
 import { deleteCategoryAction, saveCategoryAction } from '../actions';
 import {
   AdminShell, Card, ERROR_TEXT, Field, Notice, PageHeader, btnDanger, btnPrimary, inputCls,
@@ -75,8 +76,8 @@ export default async function AdminCategories({
               <Field label="Category image">
                 <ImageField name="image" defaultValue={editing?.image || ''} />
               </Field>
-              <Field label="Intro / buying advice (Markdown)" help="Shown at the top of the category page. Good for SEO." full>
-                <textarea name="intro" rows={5} defaultValue={editing?.intro || ''} className={inputCls} />
+              <Field label="Intro / buying advice" help="Shown at the top of the category page. Good for SEO." full>
+                <RichTextEditor key={editing?.id ?? 'new'} name="intro" defaultValue={editing?.intro || ''} minHeight={200} />
               </Field>
               <Field label="Category FAQs" help="Q: question  then  A: answer, blank line between FAQs." full>
                 <textarea name="faqs" rows={6} defaultValue={editing ? faqsToText(editing.faqs) : ''} className={`${inputCls} font-mono`} />

@@ -14,11 +14,18 @@ import { DEFAULT_PAGES } from '@/lib/default-pages';
 import { ensureSchema } from '@/lib/schema-sql';
 import { SETTING_DEFS } from '@/lib/settings';
 import { slugify } from '@/lib/format';
+import { isHtmlContent, sanitizeHtml } from '@/lib/html';
 import { amazonConfigured } from '@/lib/amazon';
 import { refreshBatch } from '@/lib/price-refresh';
 import { bool, lines, num, parseFaqs, parseSpecs, str } from '@/lib/form';
 import { productFromSeed, productToRow } from '@/lib/mappers';
 import type { ProductInput } from '@/lib/types';
+
+// Editor content is HTML: strip anything unsafe before saving. Old Markdown content is kept as is.
+const cleanContent = (v: FormDataEntryValue | null) => {
+  const raw = String(v ?? '');
+  return isHtmlContent(raw) ? sanitizeHtml(raw) : raw.trim();
+};
 
 const RESERVED_PAGE_SLUGS = [
   'admin', 'api', 'blog', 'category', 'product', 'compare', 'brands', 'media',
@@ -183,7 +190,7 @@ export async function saveProductAction(fd: FormData) {
     careTips: lines(fd, 'careTips'),
     faqs: parseFaqs(String(fd.get('faqs') || '')),
     images: lines(fd, 'images'),
-    details: String(fd.get('details') || '').trim(),
+    details: cleanContent(fd.get('details')),
     warranty: str(fd, 'warranty'),
   };
 
@@ -260,7 +267,7 @@ export async function saveCategoryAction(fd: FormData) {
     name,
     groupName: str(fd, 'groupName') || 'Kitchen',
     startingPrice: num(fd, 'startingPrice', 0),
-    intro: String(fd.get('intro') || '').trim(),
+    intro: cleanContent(fd.get('intro')),
     faqs: JSON.stringify(parseFaqs(String(fd.get('faqs') || ''))),
     seoTitle: str(fd, 'seoTitle'),
     seoDescription: str(fd, 'seoDescription'),
@@ -319,7 +326,7 @@ export async function savePostAction(fd: FormData) {
     slug: slugify(str(fd, 'slug') || title),
     title,
     excerpt: String(fd.get('excerpt') || '').trim(),
-    content: String(fd.get('content') || ''),
+    content: cleanContent(fd.get('content')),
     categorySlug: str(fd, 'categorySlug'),
     coverImage: str(fd, 'coverImage'),
     isPublished: bool(fd, 'isPublished'),
@@ -363,7 +370,7 @@ export async function savePageAction(fd: FormData) {
   const values = {
     slug,
     title,
-    content: String(fd.get('content') || ''),
+    content: cleanContent(fd.get('content')),
     seoDescription: str(fd, 'seoDescription'),
     inFooter: bool(fd, 'inFooter'),
     sortOrder: num(fd, 'sortOrder', 0),

@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth';
-import { getCategoriesAdmin, getPostById } from '@/lib/data';
+import { getAllProductsAdmin, getCategoriesAdmin, getPostById } from '@/lib/data';
 import { toDatetimeLocal } from '@/lib/format';
 import { ImageField } from '@/components/ImageField';
+import { RichTextEditor } from '@/components/RichTextEditor';
 import { deletePostAction, savePostAction } from '../../actions';
 import {
   AdminShell, Card, Check, ERROR_TEXT, Field, Notice, PageHeader, btnDanger, btnPrimary, inputCls,
@@ -24,7 +25,7 @@ export default async function EditPost({
   const isNew = id === 'new';
   const post = isNew ? undefined : await getPostById(Number(id));
   if (!isNew && !post) notFound();
-  const cats = await getCategoriesAdmin();
+  const [cats, prods] = await Promise.all([getCategoriesAdmin(), getAllProductsAdmin()]);
 
   return (
     <AdminShell active="posts">
@@ -66,14 +67,16 @@ export default async function EditPost({
           </div>
         </Card>
 
-        <Card title="Content (Markdown)">
-          <textarea name="content" rows={24} defaultValue={post?.content || ''} className={`${inputCls} font-mono`} />
-          <div className="mt-3 rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
-            <p className="font-bold text-slate-800">Quick help</p>
-            <p><code>## Heading</code> · <code>**bold**</code> · <code>- list item</code> · <code>[link text](/product/slug)</code> · <code>![alt](/media/12)</code></p>
-            <p className="mt-1">Table: <code>| Name | Price |</code> then <code>| --- | --- |</code> then rows.</p>
-            <p className="mt-1">Product card on its own line: <code>[[product:philips-na120-00-air-fryer]]</code> (uses the product’s live price and Buy button).</p>
-          </div>
+        <Card title="Content">
+          <RichTextEditor
+            name="content"
+            defaultValue={post?.content || ''}
+            products={prods.filter((x) => x.isPublished).map((x) => ({ slug: x.slug, title: x.title }))}
+            minHeight={460}
+          />
+          <p className="mt-2 text-xs text-slate-500">
+            Use the toolbar like a normal word processor. <b>+ Product card…</b> inserts a live product box (price + Buy button) that stays up to date.
+          </p>
         </Card>
 
         <Card title="SEO (optional)">

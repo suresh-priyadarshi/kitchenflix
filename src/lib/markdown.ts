@@ -127,22 +127,21 @@ export function renderMarkdown(src: string): string {
   return out.join('\n');
 }
 
-// Splits markdown on lines like  [[product:slug]]  so the page can render a live product card there.
+// Splits content on product-card markers so the page can render a live product card there.
+// Works for Markdown (a line with only [[product:slug]]) and for editor HTML (<p>[[product:slug]]</p>).
 export type ContentPart = { type: 'md'; text: string } | { type: 'product'; slug: string };
 
 export function splitProductEmbeds(src: string): ContentPart[] {
   const parts: ContentPart[] = [];
-  let buf: string[] = [];
-  for (const line of (src || '').split('\n')) {
-    const m = line.trim().match(/^\[\[product:([a-z0-9-]+)\]\]$/i);
-    if (m) {
-      if (buf.length) parts.push({ type: 'md', text: buf.join('\n') });
-      buf = [];
-      parts.push({ type: 'product', slug: m[1].toLowerCase() });
-    } else {
-      buf.push(line);
-    }
+  const re = /^[ \t]*(?:<p[^>]*>\s*)?\[\[product:([a-z0-9-]+)\]\](?:\s*<\/p>)?[ \t]*$/gim;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  const text = src || '';
+  while ((m = re.exec(text))) {
+    if (m.index > last) parts.push({ type: 'md', text: text.slice(last, m.index) });
+    parts.push({ type: 'product', slug: m[1].toLowerCase() });
+    last = m.index + m[0].length;
   }
-  if (buf.length) parts.push({ type: 'md', text: buf.join('\n') });
+  if (last < text.length) parts.push({ type: 'md', text: text.slice(last) });
   return parts;
 }

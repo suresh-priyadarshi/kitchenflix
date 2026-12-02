@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth';
 import { getPageById } from '@/lib/data';
+import { RichTextEditor } from '@/components/RichTextEditor';
 import { deletePageAction, savePageAction } from '../../actions';
 import {
   AdminShell, Card, Check, ERROR_TEXT, Field, Notice, PageHeader, btnDanger, btnPrimary, inputCls,
@@ -49,11 +50,8 @@ export default async function EditPage({
             </Field>
           </div>
         </Card>
-        <Card title="Content (Markdown)">
-          <textarea name="content" rows={20} defaultValue={page?.content || ''} className={`${inputCls} font-mono`} />
-          <p className="mt-2 text-xs text-slate-500">
-            <code>## Heading</code> · <code>**bold**</code> · <code>- list</code> · <code>[text](/link)</code> · <code>![alt](/media/12)</code>
-          </p>
+        <Card title="Content">
+          <RichTextEditor name="content" defaultValue={page?.content || ''} minHeight={420} />
         </Card>
         <button type="submit" className={btnPrimary}>{isNew ? 'Save page' : 'Update page'}</button>
       </form>
