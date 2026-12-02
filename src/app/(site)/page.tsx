@@ -75,19 +75,24 @@ export default async function HomePage() {
                     {c.count} models{c.count > 0 ? ` · from ${inr(c.startingPrice)}` : ''}
                   </p>
                   {c.pick && (
-                    <div className="mt-3 flex flex-1 flex-col justify-between rounded-lg border border-slate-100 bg-slate-50 p-2">
-                      <div>
-                        <span className="text-[10px] font-bold uppercase tracking-wide text-emerald-700">Our pick · {c.pick.score.totalScore}/100</span>
-                        <Link href={`/${c.pick.categorySlug}/${c.pick.slug}`} className="mt-0.5 line-clamp-2 block text-xs font-semibold leading-snug text-slate-900 hover:underline">
+                    <div className="mt-3 flex flex-1 flex-col justify-end">
+                      <div className="rounded-lg border border-slate-100 bg-slate-50 p-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[10px] font-bold uppercase tracking-wide text-emerald-700">Our pick · {c.pick.score.totalScore}</span>
+                          <span className="text-xs font-extrabold text-slate-900 md:text-sm">{inr(c.pick.currentPrice)}</span>
+                        </div>
+                        <Link href={`/${c.pick.categorySlug}/${c.pick.slug}`} title={c.pick.title} className="mt-1 block truncate text-xs font-semibold text-slate-900 hover:underline">
                           {c.pick.title}
                         </Link>
                       </div>
-                      <div className="mt-2 flex items-center justify-between gap-1">
-                        <span className="text-xs font-bold text-slate-900 md:text-sm">{inr(c.pick.currentPrice)}</span>
-                        <a href={c.pick.affiliateUrl} target="_blank" rel="nofollow sponsored noopener" className="rounded-md bg-amber-400 px-2 py-1 text-[11px] font-bold text-slate-950 hover:bg-amber-300">
-                          Buy
-                        </a>
-                      </div>
+                      <a
+                        href={c.pick.affiliateUrl}
+                        target="_blank"
+                        rel="nofollow sponsored noopener"
+                        className="mt-2 block w-full rounded-lg bg-amber-400 py-2.5 text-center text-sm font-extrabold text-slate-950 transition hover:bg-amber-300"
+                      >
+                        Buy on Amazon
+                      </a>
                     </div>
                   )}
                 </div>
