@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { uploadImage } from '@/lib/upload-client';
+import { MediaPicker } from './MediaPicker';
+import type { MediaItem } from '@/lib/types';
 
 export function ImageField({
   name,
@@ -17,6 +19,7 @@ export function ImageField({
   const [value, setValue] = useState(defaultValue);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const urls = value.split('\n').map((s) => s.trim()).filter(Boolean);
 
@@ -28,7 +31,7 @@ export function ImageField({
     setError('');
     try {
       const added: string[] = [];
-      for (const f of files) added.push(await uploadImage(f));
+      for (const f of files) added.push((await uploadImage(f)).url);
       setValue((prev) => (multiple ? [...prev.split('\n').filter((s) => s.trim()), ...added].join('\n') : added[0]));
     } catch (err) {
       setError((err as Error).message);
@@ -37,8 +40,15 @@ export function ImageField({
     }
   }
 
+  function onPick(items: MediaItem[]) {
+    const urls = items.map((m) => m.url);
+    setValue((prev) => (multiple ? [...prev.split('\n').filter((x) => x.trim()), ...urls].join('\n') : urls[0]));
+    setPickerOpen(false);
+  }
+
   return (
     <div className="mt-1 space-y-2">
+      <MediaPicker open={pickerOpen} multiple={multiple} onClose={() => setPickerOpen(false)} onPick={onPick} />
       <textarea
         name={name}
         value={value}
@@ -52,6 +62,13 @@ export function ImageField({
           {busy ? 'Uploading…' : '⬆ Upload from device'}
           <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple={multiple} onChange={onFiles} className="hidden" disabled={busy} />
         </label>
+        <button
+          type="button"
+          onClick={() => setPickerOpen(true)}
+          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer"
+        >
+          📚 Choose from library
+        </button>
         {error && <span className="text-xs font-medium text-rose-600">{error}</span>}
       </div>
       {urls.length > 0 && (

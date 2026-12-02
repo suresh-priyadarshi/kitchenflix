@@ -47,7 +47,13 @@ function cleanAttrs(tag: string, attrString: string): string {
   } else if (tag === 'img') {
     const src = attrs.src !== undefined ? safeUrl(attrs.src) : null;
     if (src) out.push(`src="${escAttr(src)}"`);
-    out.push(`alt="${escAttr(attrs.alt || '')}"`, 'loading="lazy"');
+    out.push(`alt="${escAttr(attrs.alt || '')}"`);
+    if (attrs.title) out.push(`title="${escAttr(attrs.title.slice(0, 255))}"`);
+    const cls = (attrs.class || '')
+      .split(/\s+/)
+      .filter((c) => /^kf-(left|right|center|w-(25|50|75|100))$/.test(c));
+    if (cls.length) out.push(`class="${cls.join(' ')}"`);
+    out.push('loading="lazy"');
   } else if (tag === 'td' || tag === 'th') {
     if (/^\d{1,2}$/.test(attrs.colspan || '')) out.push(`colspan="${attrs.colspan}"`);
     if (/^\d{1,2}$/.test(attrs.rowspan || '')) out.push(`rowspan="${attrs.rowspan}"`);

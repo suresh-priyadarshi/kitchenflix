@@ -85,3 +85,15 @@ export interface PageRecord {
   inFooter: boolean;
   sortOrder: number;
 }
+
+export interface MediaItem {
+  id: number;
+  name: string; // original file name
+  title: string;
+  alt: string;
+  slug: string; // SEO file name without extension
+  mime: string;
+  size: number;
+  url: string; // /media/12/seo-file-name.webp
+  createdAt: string;
+}

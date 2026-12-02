@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { eq } from 'drizzle-orm';
 import type { ResultSetHeader } from 'mysql2/promise';
-import { db, pool } from '@/db';
+import { db } from '@/db';
 import { categories, pages, posts, priceHistory, products, settings } from '@/db/schema';
 import { COOKIE_NAME, adminConfigured, assertAdmin, checkPassword, makeToken } from '@/lib/auth';
 import { calculateIndianKitchenScore } from '@/lib/scoring';
@@ -17,6 +17,7 @@ import { slugify } from '@/lib/format';
 import { isHtmlContent, sanitizeHtml } from '@/lib/html';
 import { amazonConfigured } from '@/lib/amazon';
 import { refreshBatch } from '@/lib/price-refresh';
+import { deleteMedia, updateMedia } from '@/lib/media';
 import { bool, lines, num, parseFaqs, parseSpecs, str } from '@/lib/form';
 import { productFromSeed, productToRow } from '@/lib/mappers';
 import type { ProductInput } from '@/lib/types';
@@ -415,10 +416,20 @@ export async function saveSettingsAction(fd: FormData) {
 export async function deleteMediaAction(fd: FormData) {
   await assertAdmin();
   const id = Number(str(fd, 'id'));
-  if (id) await pool.query('DELETE FROM media WHERE id = ?', [id]);
+  if (id) await deleteMedia(id);
   redirect('/admin/media?deleted=1');
 }
 
+export async function updateMediaAction(fd: FormData) {
+  await assertAdmin();
+  const id = Number(str(fd, 'id'));
+  if (!id) redirect('/admin/media');
+  const title = str(fd, 'title');
+  const slug = slugify(str(fd, 'slug') || title).slice(0, 150);
+  await updateMedia(id, { title, alt: str(fd, 'alt'), slug });
+  refreshSite();
+  redirect(`/admin/media?edit=${id}&saved=1`);
+}
 
 // ---------------------------------------------------------------------------
 // Amazon price refresh (needs Creators API credentials)

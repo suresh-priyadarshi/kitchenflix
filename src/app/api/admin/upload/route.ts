@@ -1,8 +1,6 @@
 import { NextResponse } from 'next/server';
-import type { ResultSetHeader } from 'mysql2/promise';
-import { pool } from '@/db';
 import { isAdmin } from '@/lib/auth';
-import { ensureSchema } from '@/lib/schema-sql';
+import { insertMedia } from '@/lib/media';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,25 +20,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Image is larger than 3 MB.' }, { status: 400 });
   }
 
-  const data = Buffer.from(await file.arrayBuffer());
-  const name = (file.name || 'image').slice(0, 190);
-  const run = () =>
-    pool.query<ResultSetHeader>('INSERT INTO media (name, mime, size, data) VALUES (?, ?, ?, ?)', [
-      name,
-      file.type,
-      data.length,
-      data,
-    ]);
-
   try {
-    let result;
-    try {
-      [result] = await run();
-    } catch {
-      await ensureSchema(); // media table may not exist yet
-      [result] = await run();
-    }
-    return NextResponse.json({ url: `/media/${result.insertId}` });
+    const item = await insertMedia({
+      name: file.name || 'image',
+      mime: file.type,
+      data: Buffer.from(await file.arrayBuffer()),
+    });
+    return NextResponse.json(item);
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }

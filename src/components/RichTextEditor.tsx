@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { renderMarkdown } from '@/lib/markdown';
 import { isHtmlContent } from '@/lib/html';
 import { uploadImage } from '@/lib/upload-client';
+import { MediaPicker } from './MediaPicker';
+import type { MediaItem } from '@/lib/types';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -62,6 +64,8 @@ export function RichTextEditor({
   const [linkUrl, setLinkUrl] = useState('');
   const [newTab, setNewTab] = useState(false);
   const [sponsored, setSponsored] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [img, setImg] = useState<{ el: HTMLImageElement; alt: string; title: string; align: string; width: string } | null>(null);
 
   useEffect(() => {
     if (edRef.current) edRef.current.innerHTML = initial.current;
@@ -97,6 +101,7 @@ export function RichTextEditor({
   };
 
   const toggleSource = () => {
+    setImg(null);
     if (source && edRef.current) edRef.current.innerHTML = value;
     else sync();
     setSource(!source);
@@ -146,6 +151,57 @@ export function RichTextEditor({
     sync();
   };
 
+  const imgHtml = (m: MediaItem) =>
+    `<img src="${esc(m.url)}" alt="${esc(m.alt || m.title)}" title="${esc(m.title)}">`;
+
+  const insertMedia = (items: MediaItem[]) => {
+    exec('insertHTML', items.map(imgHtml).join('') + '<p><br></p>');
+  };
+
+  const classOf = (el: HTMLImageElement, re: RegExp) => Array.from(el.classList).find((c) => re.test(c)) || '';
+
+  const selectImage = (el: HTMLImageElement | null) => {
+    edRef.current?.querySelectorAll('img.kf-sel').forEach((x) => x.classList.remove('kf-sel'));
+    if (!el) {
+      setImg(null);
+      return;
+    }
+    el.classList.add('kf-sel');
+    setImg({
+      el,
+      alt: el.getAttribute('alt') || '',
+      title: el.getAttribute('title') || '',
+      align: classOf(el, /^kf-(left|right|center)$/).replace('kf-', '') || 'none',
+      width: classOf(el, /^kf-w-/).replace('kf-w-', '') || 'auto',
+    });
+  };
+
+  const updateImg = (patch: Partial<{ alt: string; title: string; align: string; width: string }>) => {
+    if (!img) return;
+    const next = { ...img, ...patch };
+    const el = img.el;
+    el.setAttribute('alt', next.alt);
+    if (next.title) el.setAttribute('title', next.title);
+    else el.removeAttribute('title');
+    ['kf-left', 'kf-right', 'kf-center'].forEach((c) => el.classList.remove(c));
+    if (next.align !== 'none') el.classList.add(`kf-${next.align}`);
+    ['kf-w-25', 'kf-w-50', 'kf-w-75', 'kf-w-100'].forEach((c) => el.classList.remove(c));
+    if (next.width !== 'auto') el.classList.add(`kf-w-${next.width}`);
+    setImg(next);
+    sync();
+  };
+
+  const removeImg = () => {
+    img?.el.remove();
+    setImg(null);
+    sync();
+  };
+
+  const onEditorClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const t = e.target as HTMLElement;
+    selectImage(t.tagName === 'IMG' ? (t as HTMLImageElement) : null);
+  };
+
   const onFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     e.target.value = '';
@@ -154,8 +210,8 @@ export function RichTextEditor({
     setError('');
     try {
       for (const f of files) {
-        const url = await uploadImage(f);
-        exec('insertImage', url);
+        const item = await uploadImage(f);
+        insertMedia([item]);
       }
     } catch (err) {
       setError((err as Error).message);
@@ -251,6 +307,7 @@ export function RichTextEditor({
         <Btn label="Unlink" title="Remove link" onClick={() => exec('unlink')} />
         <Sep />
         <Btn label={busy ? '…' : '🖼 Image'} title="Upload image" onClick={() => { saveSel(); fileRef.current?.click(); }} />
+        <Btn label="📚 Library" title="Choose from media library" onClick={() => { saveSel(); setPickerOpen(true); }} />
         <Btn label="URL" title="Image from URL" onClick={() => { saveSel(); insertImageUrl(); }} />
         <Btn label="▦ Table" title="Insert table" onClick={() => { saveSel(); insertTable(); }} />
         <Btn label="―" title="Horizontal line" onClick={() => exec('insertHorizontalRule')} />
@@ -305,12 +362,57 @@ export function RichTextEditor({
         </div>
       )}
 
+      <MediaPicker
+        open={pickerOpen}
+        multiple
+        onClose={() => setPickerOpen(false)}
+        onPick={(items) => {
+          setPickerOpen(false);
+          insertMedia(items);
+        }}
+      />
+
+      {img && !source && (
+        <div className="flex flex-wrap items-end gap-3 border-b border-sky-200 bg-sky-50 p-3 text-xs">
+          <label className="flex min-w-[180px] flex-1 flex-col font-semibold text-slate-700">
+            Alt text (SEO)
+            <input value={img.alt} onChange={(e) => updateImg({ alt: e.target.value })} placeholder="Describe the image" className="mt-1 rounded border border-slate-300 px-2 py-1.5 font-normal" />
+          </label>
+          <label className="flex min-w-[140px] flex-1 flex-col font-semibold text-slate-700">
+            Title (tooltip)
+            <input value={img.title} onChange={(e) => updateImg({ title: e.target.value })} className="mt-1 rounded border border-slate-300 px-2 py-1.5 font-normal" />
+          </label>
+          <label className="flex flex-col font-semibold text-slate-700">
+            Align
+            <select value={img.align} onChange={(e) => updateImg({ align: e.target.value })} className="mt-1 rounded border border-slate-300 px-2 py-1.5 font-normal">
+              <option value="none">Default</option>
+              <option value="left">Left (text wraps)</option>
+              <option value="right">Right (text wraps)</option>
+              <option value="center">Center</option>
+            </select>
+          </label>
+          <label className="flex flex-col font-semibold text-slate-700">
+            Width
+            <select value={img.width} onChange={(e) => updateImg({ width: e.target.value })} className="mt-1 rounded border border-slate-300 px-2 py-1.5 font-normal">
+              <option value="auto">Auto</option>
+              <option value="25">25%</option>
+              <option value="50">50%</option>
+              <option value="75">75%</option>
+              <option value="100">100%</option>
+            </select>
+          </label>
+          <button type="button" onClick={removeImg} className="rounded border border-rose-200 bg-white px-3 py-1.5 font-bold text-rose-700 cursor-pointer">Remove</button>
+          <button type="button" onClick={() => selectImage(null)} className="rounded bg-slate-900 px-3 py-1.5 font-bold text-white cursor-pointer">Done</button>
+        </div>
+      )}
+
       <div
         ref={edRef}
         contentEditable
         suppressContentEditableWarning
         data-placeholder="Start writing…"
         onInput={sync}
+        onClick={onEditorClick}
         onBlur={() => { saveSel(); sync(); }}
         onKeyUp={saveSel}
         onMouseUp={saveSel}

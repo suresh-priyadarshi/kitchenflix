@@ -1,5 +1,7 @@
-// Browser-side helper: shrinks the picture (max 1200px, WebP/JPEG) and uploads it to /api/admin/upload.
-export async function uploadImage(file: File): Promise<string> {
+import type { MediaItem } from './types';
+
+// Browser-side helper: shrinks the picture (max 1200px, WebP/JPEG) and uploads it to the media library.
+export async function uploadImage(file: File): Promise<MediaItem> {
   let blob: Blob = file;
   let name = file.name;
   if (/^image\/(jpeg|png|webp)$/.test(file.type)) {
@@ -22,7 +24,7 @@ export async function uploadImage(file: File): Promise<string> {
   const fd = new FormData();
   fd.append('file', blob, name);
   const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
-  const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+  const data = (await res.json().catch(() => ({}))) as Partial<MediaItem> & { error?: string };
   if (!res.ok || !data.url) throw new Error(data.error || 'Upload failed');
-  return data.url;
+  return data as MediaItem;
 }

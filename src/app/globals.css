@@ -25,3 +25,16 @@ html { scroll-behavior: smooth; }
 .kf-editor:focus { outline: none; }
 .kf-prose table { border-collapse: collapse; }
 .kf-prose p:empty { display: none; }
+
+/* Images placed with the editor's image panel */
+.kf-prose::after { content: ""; display: table; clear: both; }
+.kf-prose img { height: auto; }
+.kf-prose img.kf-left { float: left; margin: 0.25rem 1.25rem 1rem 0; }
+.kf-prose img.kf-right { float: right; margin: 0.25rem 0 1rem 1.25rem; }
+.kf-prose img.kf-center { display: block; margin-left: auto; margin-right: auto; }
+.kf-prose img.kf-w-25 { width: 25%; }
+.kf-prose img.kf-w-50 { width: 50%; }
+.kf-prose img.kf-w-75 { width: 75%; }
+.kf-prose img.kf-w-100 { width: 100%; }
+.kf-editor img { cursor: pointer; }
+.kf-editor img.kf-sel { outline: 3px solid #f59e0b; }
