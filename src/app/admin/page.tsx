@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { isAdmin, adminConfigured } from '@/lib/auth';
 import { probeSchema } from '@/lib/schema-sql';
+import { amazonConfigured } from '@/lib/amazon';
 import { loginAction, updateDatabaseAction, importSampleDataAction } from './actions';
 import { AdminShell, Card, Notice, PageHeader, btnGhost, btnPrimary, inputCls } from './_components/ui';
 
@@ -90,6 +91,18 @@ export default async function AdminHome({
           <p className="mt-3 text-xs text-slate-500">
             One click creates every table and column this admin needs, so you do not need phpMyAdmin. It is safe to press again.
           </p>
+        </Card>
+
+        <Card title="Amazon API">
+          <p className="text-sm text-slate-700">
+            Status:{' '}
+            {amazonConfigured() ? <b className="text-emerald-700">credentials found</b> : <b className="text-slate-500">not connected</b>}
+          </p>
+          <p className="mt-2 text-xs text-slate-500">
+            Link/ASIN import works without it. Name search, auto title/image/price and “Refresh prices” need Amazon Creators API credentials
+            (env: AMAZON_CREDENTIAL_ID, AMAZON_CREDENTIAL_SECRET, AMAZON_CREDENTIAL_VERSION).
+          </p>
+          <Link href="/admin/products/import" className="mt-3 inline-block text-xs font-bold text-amber-700 hover:underline">Import a product →</Link>
         </Card>
 
         <Card title="What you can manage here">

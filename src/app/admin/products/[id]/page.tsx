@@ -1,7 +1,11 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth';
-import { getCategoriesAdmin, getPriceHistoryFor, getProductById } from '@/lib/data';
+import { getAllProductsAdmin, getCategoriesAdmin, getPriceHistoryFor, getProductById } from '@/lib/data';
+import { getSettings } from '@/lib/settings';
+import { amazonConfigured, buildAmazonUrl, fetchItems } from '@/lib/amazon';
+import { blankProduct } from '@/lib/mappers';
+import type { ProductRecord } from '@/lib/types';
 import { faqsToText, specsToText } from '@/lib/form';
 import { fmtDate, inr } from '@/lib/format';
 import { ImageField } from '@/components/ImageField';
@@ -19,7 +23,7 @@ export default async function EditProduct({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string; from?: string }>;
+  searchParams: Promise<{ error?: string; from?: string; asin?: string; exists?: string }>;
 }) {
   await requireAdmin();
   const { id } = await params;
@@ -33,16 +37,64 @@ export default async function EditProduct({
 
   const cats = await getCategoriesAdmin();
   const history = !isNew && source?.id ? await getPriceHistoryFor(source.id) : [];
-  const p = source;
+
+  // ---- Amazon import: /admin/products/new?asin=XXXXXXXXXX
+  let imported: Partial<ProductRecord> | undefined;
+  let importNote = '';
+  let importError = '';
+  let amazonFeatures: string[] = [];
+  const asinParam = isNew ? (sp.asin || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) : '';
+  if (asinParam) {
+    const tag = (await getSettings()).amazon_tag;
+    imported = { asin: asinParam, affiliateUrl: buildAmazonUrl(asinParam, tag) };
+    if (amazonConfigured()) {
+      try {
+        const it = (await fetchItems([asinParam], true)).get(asinParam);
+        if (it && it.title) {
+          imported = {
+            ...imported,
+            title: it.title,
+            brand: it.brand,
+            images: it.images,
+            currentPrice: it.price ?? 0,
+            mrp: it.mrp ?? it.price ?? 0,
+          };
+          amazonFeatures = it.features;
+          importNote = 'Imported from Amazon. Check every field below, add your own review text, then save.';
+        } else {
+          importError = 'Amazon returned no details for this ASIN. ASIN and your affiliate link are filled in.';
+        }
+      } catch (e) {
+        importError = `${(e as Error).message}. ASIN and your affiliate link are filled in.`;
+      }
+    } else {
+      importNote = 'ASIN and affiliate link are filled in. Amazon API is not connected, so add title, price and images by hand (or connect the API for auto-fill).';
+    }
+    const dup = (await getAllProductsAdmin()).find((x) => x.asin?.toUpperCase() === asinParam);
+    if (dup) importError = `A product with this ASIN already exists: ${dup.title}. Open it from the products list to edit instead.`;
+  }
+
+  const p: ProductRecord | undefined = imported ? { ...blankProduct(), ...imported } : source;
+  const isCopy = isNew && Boolean(sp.from);
   const editingId = isNew ? '' : String(p?.id || '');
 
   return (
     <AdminShell active="products">
       <PageHeader
-        title={isNew ? (p ? `New product (copy of ${p.title})` : 'Add product') : `Edit: ${p?.title}`}
+        title={isNew ? (isCopy && p ? `New product (copy of ${p.title})` : imported ? 'New product (from Amazon)' : 'Add product') : `Edit: ${p?.title}`}
         action={<Link href="/admin/products" className="text-xs font-semibold text-slate-600 hover:underline">← All products</Link>}
       />
       {sp.error && <Notice kind="error">{ERROR_TEXT[sp.error] || 'Something went wrong.'}</Notice>}
+      {sp.exists && <Notice>This ASIN was already added, so you are editing the existing product.</Notice>}
+      {importNote && <Notice>{importNote}</Notice>}
+      {importError && <Notice kind="error">{importError}</Notice>}
+      {amazonFeatures.length > 0 && (
+        <details className="mb-5 rounded-lg border border-slate-200 bg-white p-4 text-sm">
+          <summary className="cursor-pointer font-semibold text-slate-800">Amazon listing features (reference only, not saved)</summary>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-slate-600">{amazonFeatures.map((f) => <li key={f}>{f}</li>)}</ul>
+          <p className="mt-2 text-[11px] text-slate-500">Write your own pros, cons and verdict in your words. Do not paste Amazon&apos;s text.</p>
+        </details>
+      )}
       {cats.length === 0 && (
         <Notice kind="error">No categories yet. Add categories first (Dashboard → Import sample products, or Categories page).</Notice>
       )}
@@ -53,7 +105,7 @@ export default async function EditProduct({
         <Card title="Basics">
           <div className="grid gap-4 text-sm md:grid-cols-2">
             <Field label="Product title *" full>
-              <input name="title" required defaultValue={isNew && p ? '' : p?.title || ''} placeholder="e.g. Sujata Dynamix 900W Mixer Grinder (3 Jars)" className={inputCls} />
+              <input name="title" required defaultValue={isCopy ? '' : p?.title || ''} placeholder="e.g. Sujata Dynamix 900W Mixer Grinder (3 Jars)" className={inputCls} />
             </Field>
             <Field label="Brand *">
               <input name="brand" required defaultValue={p?.brand || ''} className={inputCls} />

@@ -180,3 +180,16 @@ export function pageFromRow(r: PageRow): PageRecord {
     sortOrder: Number(r.sortOrder || 0),
   };
 }
+
+// Empty product used to pre-fill the "new product" form (e.g. after an Amazon import).
+export function blankProduct(): ProductRecord {
+  return {
+    slug: '', categorySlug: '', categoryName: '', brand: '', title: '', asin: null,
+    isEditorPick: false, badge: '', isPublished: true, amazonRating: '4.3', amazonReviewCount: 100,
+    currentPrice: 0, previousPrice: 0, mrp: 0, lowestInDays: 0, affiliateUrl: '',
+    flipkartPrice: null, flipkartUrl: '', specs: {},
+    score: { indianCookingFit: 90, spaceFit: 88, powerVoltage: 88, serviceWarranty: 90, valueForMoney: 90, totalScore: 0 },
+    pros: [], cons: [], verdict: '', bestFor: '', goodFit: [], skipIf: [], careTips: [], faqs: [],
+    images: [], details: '', warranty: '',
+  };
+}

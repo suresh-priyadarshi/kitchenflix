@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { requireAdmin } from '@/lib/auth';
 import { getAllProductsAdmin, getCategoriesAdmin } from '@/lib/data';
 import { inr } from '@/lib/format';
-import { bulkPricesAction } from '../actions';
+import { amazonConfigured } from '@/lib/amazon';
+import { bulkPricesAction, refreshAmazonPricesAction } from '../actions';
 import { AdminShell, Notice, PageHeader, btnPrimary, inputCls } from '../_components/ui';
 
 export const dynamic = 'force-dynamic';
@@ -10,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export default async function AdminProducts({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; cat?: string; saved?: string; deleted?: string; prices?: string }>;
+  searchParams: Promise<{ q?: string; cat?: string; saved?: string; deleted?: string; prices?: string; amazon?: string; amazonerr?: string }>;
 }) {
   await requireAdmin();
   const sp = await searchParams;
@@ -29,13 +30,20 @@ export default async function AdminProducts({
         title={`Products (${all.length})`}
         subtitle="Edit prices of many products at once below, or open a product for full details."
         action={
-          <Link href="/admin/products/new" className={btnPrimary}>
-            + Add product
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/admin/products/import" className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 hover:bg-slate-50">
+              Import from Amazon
+            </Link>
+            <Link href="/admin/products/new" className={btnPrimary}>
+              + Add product
+            </Link>
+          </div>
         }
       />
       {sp.saved && <Notice>Product saved.</Notice>}
       {sp.deleted && <Notice>Product deleted.</Notice>}
+      {sp.amazon && <Notice>Amazon price refresh done: {sp.amazon} price(s) changed. Press again to check the next batch.</Notice>}
+      {sp.amazonerr && <Notice kind="error">Amazon: {sp.amazonerr}</Notice>}
       {sp.prices && <Notice>{sp.prices} price(s) updated and recorded in price history.</Notice>}
 
       <form className="mb-4 flex flex-wrap gap-2" method="get">
@@ -113,6 +121,13 @@ export default async function AdminProducts({
             <p className="text-xs text-slate-500">Showing {list.length} of {all.length}. Current total value shown: {inr(list.reduce((s, p) => s + p.currentPrice, 0))}</p>
             <button type="submit" className={btnPrimary}>Save all price changes</button>
           </div>
+        </form>
+      )}
+      {all.length > 0 && amazonConfigured() && (
+        <form action={refreshAmazonPricesAction} className="mt-4">
+          <button type="submit" className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">
+            Refresh prices from Amazon (next 50 products)
+          </button>
         </form>
       )}
     </AdminShell>
