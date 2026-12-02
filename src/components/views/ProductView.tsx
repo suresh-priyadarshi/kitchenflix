@@ -131,7 +131,7 @@ export async function ProductView({ slug }: { slug: string }) {
         <span className="text-slate-700">{product.title}</span>
       </nav>
 
-      <section className="grid gap-8 rounded-2xl border border-slate-200 bg-white p-5 md:grid-cols-[360px_1fr] md:p-8">
+      <section className="grid gap-5 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 md:grid-cols-[360px_minmax(0,1fr)] md:gap-8 md:p-8">
         <ProductGallery images={product.images} alt={product.title} />
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -140,12 +140,12 @@ export async function ProductView({ slug }: { slug: string }) {
             <span className="text-xs text-slate-500">★ {product.amazonRating} ({product.amazonReviewCount.toLocaleString('en-IN')} Amazon ratings)</span>
           </div>
           <Link href={`/brands/${product.brand.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} className="text-xs font-semibold text-amber-700 hover:underline">{product.brand}</Link>
-          <h1 className="text-2xl font-extrabold text-slate-900 md:text-3xl">{product.title}</h1>
+          <h1 className="break-words text-xl font-extrabold text-slate-900 sm:text-2xl md:text-3xl">{product.title}</h1>
           {product.bestFor && <p className="text-sm text-slate-700"><b>Best for:</b> {product.bestFor}</p>}
 
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
             <div className="flex flex-wrap items-end gap-3">
-              <p className="text-3xl font-extrabold text-slate-900">{inr(product.currentPrice)}</p>
+              <p className="text-2xl font-extrabold text-slate-900 md:text-3xl">{inr(product.currentPrice)}</p>
               {off > 0 && (
                 <p className="pb-1 text-sm text-slate-400">
                   <span className="line-through">{inr(product.mrp)}</span> <span className="font-bold text-emerald-700">{off}% off</span>
