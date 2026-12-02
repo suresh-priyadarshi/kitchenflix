@@ -1,12 +1,19 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getPageBySlug } from '@/lib/data';
+import { getAllCategories, getPageBySlug } from '@/lib/data';
 import { Prose } from '@/components/Prose';
+import { CategoryView, categoryMetadata } from '@/components/views/CategoryView';
 
 export const dynamic = 'force-dynamic';
 
+// /mixer-grinders  → category page.   /methodology → static page.
+async function isCategory(slug: string) {
+  return (await getAllCategories()).some((c) => c.slug === slug);
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
+  if (await isCategory(slug)) return categoryMetadata(slug);
   const page = await getPageBySlug(slug);
   if (!page) return {};
   return {
@@ -16,11 +23,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export default async function StaticPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function SlugPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  if (await isCategory(slug)) return <CategoryView slug={slug} />;
+
   const page = await getPageBySlug(slug);
   if (!page) notFound();
-
   return (
     <article className="mx-auto max-w-3xl space-y-6">
       <h1 className="text-3xl font-extrabold text-slate-900 md:text-4xl">{page.title}</h1>

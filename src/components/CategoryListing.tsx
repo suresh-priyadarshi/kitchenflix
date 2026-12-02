@@ -142,7 +142,7 @@ export function CategoryListing({ products }: { products: ProductRecord[] }) {
                     <span className="rounded bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">Score {p.score.totalScore}/100</span>
                     <span className="text-xs text-slate-500">★ {p.amazonRating} ({p.amazonReviewCount.toLocaleString('en-IN')})</span>
                   </div>
-                  <Link href={`/product/${p.slug}`} className="block text-lg font-bold text-slate-900 hover:text-amber-700">
+                  <Link href={`/${p.categorySlug}/${p.slug}`} className="block text-lg font-bold text-slate-900 hover:text-amber-700">
                     {p.title}
                   </Link>
                   {p.bestFor && <p className="text-sm text-slate-600"><b>Best for:</b> {p.bestFor}</p>}
@@ -169,7 +169,7 @@ export function CategoryListing({ products }: { products: ProductRecord[] }) {
                     Buy on Amazon
                   </a>
                   <div>
-                    <Link href={`/product/${p.slug}`} className="text-xs font-semibold text-slate-600 hover:underline">Read review →</Link>
+                    <Link href={`/${p.categorySlug}/${p.slug}`} className="text-xs font-semibold text-slate-600 hover:underline">Read review →</Link>
                   </div>
                 </div>
               </article>

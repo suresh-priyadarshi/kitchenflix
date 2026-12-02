@@ -64,14 +64,14 @@ export default async function HomePage() {
                     <img src={c.image || c.pick!.images[0]} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-lg border border-slate-100 object-contain" />
                   )}
                   <div className="min-w-0">
-                    <Link href={`/category/${c.slug}`} className="text-lg font-bold text-slate-900 hover:text-amber-700">{c.name}</Link>
+                    <Link href={`/${c.slug}`} className="text-lg font-bold text-slate-900 hover:text-amber-700">{c.name}</Link>
                     <p className="text-xs text-slate-500">{c.count} models{c.count > 0 ? ` · from ${inr(c.startingPrice)}` : ''}</p>
                   </div>
                 </div>
                 {c.pick && (
                   <div className="mt-4 rounded-lg border border-slate-100 bg-slate-50 p-3">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Our pick · Score {c.pick.score.totalScore}/100</span>
-                    <Link href={`/product/${c.pick.slug}`} className="mt-1 block text-sm font-semibold text-slate-900 hover:underline">{c.pick.title}</Link>
+                    <Link href={`/${c.pick.categorySlug}/${c.pick.slug}`} className="mt-1 block text-sm font-semibold text-slate-900 hover:underline">{c.pick.title}</Link>
                     <div className="mt-2 flex items-center justify-between">
                       <span className="text-sm font-bold text-slate-900">{inr(c.pick.currentPrice)}</span>
                       <a href={c.pick.affiliateUrl} target="_blank" rel="nofollow sponsored noopener" className="rounded-md bg-amber-400 px-2.5 py-1 text-xs font-bold text-slate-950 hover:bg-amber-300">
@@ -105,7 +105,7 @@ export default async function HomePage() {
                       <span className="text-xs font-medium text-slate-500">{item.categoryName}</span>
                       <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-700">−{pct}%</span>
                     </div>
-                    <Link href={`/product/${item.slug}`} className="mt-2 block text-base font-bold text-slate-900 hover:text-amber-700">{item.title}</Link>
+                    <Link href={`/${item.categorySlug}/${item.slug}`} className="mt-2 block text-base font-bold text-slate-900 hover:text-amber-700">{item.title}</Link>
                   </div>
                   <div className="mt-4 flex items-baseline justify-between border-t border-slate-100 pt-3">
                     <div>

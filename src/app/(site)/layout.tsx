@@ -95,7 +95,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
                           <ul className="space-y-1">
                             {list.map((c) => (
                               <li key={c.slug}>
-                                <Link href={`/category/${c.slug}`} className="text-sm text-slate-700 hover:text-amber-700">
+                                <Link href={`/${c.slug}`} className="text-sm text-slate-700 hover:text-amber-700">
                                   {c.name} <span className="text-xs text-slate-400">{c.count}</span>
                                 </Link>
                               </li>
@@ -126,7 +126,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
                       <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">{group}</p>
                       <ul className="space-y-1.5 text-sm text-slate-700">
                         {list.map((c) => (
-                          <li key={c.slug}><Link href={`/category/${c.slug}`}>{c.name}</Link></li>
+                          <li key={c.slug}><Link href={`/${c.slug}`}>{c.name}</Link></li>
                         ))}
                       </ul>
                     </div>
@@ -156,7 +156,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
                   <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">{group}</p>
                   <ul className="space-y-1 text-xs">
                     {list.map((c) => (
-                      <li key={c.slug}><Link href={`/category/${c.slug}`} className="hover:text-slate-900">{c.name}</Link></li>
+                      <li key={c.slug}><Link href={`/${c.slug}`} className="hover:text-slate-900">{c.name}</Link></li>
                     ))}
                   </ul>
                 </div>

@@ -125,5 +125,5 @@ export const ERROR_TEXT: Record<string, string> = {
   price: 'Current price is required.',
   link: 'Add an Amazon link or an ASIN.',
   slug: 'That URL slug is already used. Choose a different one.',
-  reserved: 'That URL is reserved by the site. Choose a different slug.',
+  reserved: 'That address is already used by the site, a page or a category. Choose a different one.',
 };

@@ -39,7 +39,7 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: 'amazon_tag', label: 'Amazon Associates tag', type: 'text', group: 'Affiliate & prices', default: 'kitchenflix-21', help: 'If a product has an ASIN but no Amazon link, the link is built automatically with this tag.' },
   { key: 'affiliate_footer', label: 'Affiliate disclosure line (footer)', type: 'textarea', group: 'Affiliate & prices', default: 'As an Amazon Associate we earn from qualifying purchases. We also earn from Flipkart purchases. It costs you nothing extra and doesn’t affect our scores.' },
   { key: 'electricity_rate', label: 'Electricity rate (₹ per unit)', type: 'text', group: 'Affiliate & prices', default: '7', help: 'Used for the "running cost per hour" line on product pages.' },
-  { key: 'budget_links', label: 'Budget links (footer)', type: 'textarea', group: 'Affiliate & prices', default: 'Mixer grinders under ₹3k | /category/mixer-grinders/under-3000\nAir fryers under ₹5k | /category/air-fryers/under-5000', help: 'One per line: Label | /link' },
+  { key: 'budget_links', label: 'Budget links (footer)', type: 'textarea', group: 'Affiliate & prices', default: 'Mixer grinders under ₹3k | /mixer-grinders/under-3000\nAir fryers under ₹5k | /air-fryers/under-5000', help: 'One per line: Label | /link' },
   // ---- WhatsApp
   { key: 'whatsapp_url', label: 'WhatsApp channel URL', type: 'url', group: 'WhatsApp', default: '' },
   { key: 'whatsapp_title', label: 'WhatsApp box title', type: 'text', group: 'WhatsApp', default: 'Get deal alerts before big sales' },

@@ -352,7 +352,7 @@ export function RichTextEditor({
                 applyLink();
               }
             }}
-            placeholder="https://… or /product/slug"
+            placeholder="https://… or /category/product-name"
             className="min-w-[240px] flex-1 rounded border border-slate-300 px-2 py-1.5"
           />
           <label className="flex items-center gap-1.5"><input type="checkbox" checked={newTab} onChange={(e) => setNewTab(e.target.checked)} /> Open in new tab</label>

@@ -39,7 +39,7 @@ export default async function AdminCategories({
                   <div>
                     <p className="font-semibold text-slate-900">{c.name}</p>
                     <p className="text-[11px] text-slate-500">
-                      {c.groupName} · /category/{c.slug} · {prods.filter((p) => p.categorySlug === c.slug).length} products · order {c.sortOrder}
+                      {c.groupName} · /{c.slug} · {prods.filter((p) => p.categorySlug === c.slug).length} products · order {c.sortOrder}
                     </p>
                   </div>
                   <Link href={`/admin/categories?edit=${c.id}`} className="text-xs font-bold text-slate-800 hover:underline">Edit</Link>

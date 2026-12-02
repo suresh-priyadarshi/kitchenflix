@@ -28,10 +28,19 @@ const cleanContent = (v: FormDataEntryValue | null) => {
   return isHtmlContent(raw) ? sanitizeHtml(raw) : raw.trim();
 };
 
+// Top-level addresses used by the site itself. Categories and pages cannot use these.
 const RESERVED_PAGE_SLUGS = [
   'admin', 'api', 'blog', 'category', 'product', 'compare', 'brands', 'media',
   'sitemap.xml', 'robots.txt', '_next', 'favicon.ico',
 ];
+
+// A category and a static page share the same /slug space, so they must not clash.
+async function slugTaken(slug: string, ignore: { categoryId?: number; pageId?: number }) {
+  const cats = await db.select({ id: categories.id }).from(categories).where(eq(categories.slug, slug)).limit(1);
+  if (cats[0] && Number(cats[0].id) !== (ignore.categoryId ?? -1)) return true;
+  const pg = await db.select({ id: pages.id }).from(pages).where(eq(pages.slug, slug)).limit(1);
+  return Boolean(pg[0] && Number(pg[0].id) !== (ignore.pageId ?? -1));
+}
 
 function refreshSite() {
   revalidatePath('/', 'layout');
@@ -262,6 +271,9 @@ export async function saveCategoryAction(fd: FormData) {
   const name = str(fd, 'name');
   if (!name) redirect('/admin/categories?error=name');
   const slug = slugify(str(fd, 'slug') || name);
+  if (!slug || RESERVED_PAGE_SLUGS.includes(slug) || (await slugTaken(slug, { categoryId: id }))) {
+    redirect(`/admin/categories?${id ? `edit=${id}&` : ''}error=reserved`);
+  }
 
   const values = {
     slug,
@@ -366,7 +378,9 @@ export async function savePageAction(fd: FormData) {
   const title = str(fd, 'title');
   if (!title) redirect(`${back}?error=title`);
   const slug = slugify(str(fd, 'slug') || title);
-  if (!slug || RESERVED_PAGE_SLUGS.includes(slug)) redirect(`${back}?error=reserved`);
+  if (!slug || RESERVED_PAGE_SLUGS.includes(slug) || (await slugTaken(slug, { pageId: id }))) {
+    redirect(`${back}?error=reserved`);
+  }
 
   const values = {
     slug,

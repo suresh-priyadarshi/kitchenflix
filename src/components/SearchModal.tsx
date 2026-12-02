@@ -89,7 +89,7 @@ export function SearchModal({ products }: { products: ProductRecord[] }) {
                 results.map((item) => (
                   <Link
                     key={item.slug}
-                    href={`/product/${item.slug}`}
+                    href={`/${item.categorySlug}/${item.slug}`}
                     onClick={() => setOpen(false)}
                     className="flex items-center justify-between p-4 hover:bg-slate-50 transition"
                   >

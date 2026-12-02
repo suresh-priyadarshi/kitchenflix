@@ -74,7 +74,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
       </div>
 
       {cat && (
-        <Link href={`/category/${cat.slug}`} className="block rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900 hover:border-amber-400">
+        <Link href={`/${cat.slug}`} className="block rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900 hover:border-amber-400">
           Compare all {cat.name} →
         </Link>
       )}

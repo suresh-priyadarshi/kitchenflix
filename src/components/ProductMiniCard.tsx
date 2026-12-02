@@ -14,7 +14,7 @@ export function ProductMiniCard({ p }: { p: ProductRecord }) {
         <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
           {p.badge || p.categoryName} · Score {p.score.totalScore}/100
         </p>
-        <Link href={`/product/${p.slug}`} className="block text-base font-bold text-slate-900 hover:text-amber-700" style={{ textDecoration: 'none', color: '#0f172a' }}>
+        <Link href={`/${p.categorySlug}/${p.slug}`} className="block text-base font-bold text-slate-900 hover:text-amber-700" style={{ textDecoration: 'none', color: '#0f172a' }}>
           {p.title}
         </Link>
         {p.bestFor && <p className="text-xs text-slate-600">Best for: {p.bestFor}</p>}

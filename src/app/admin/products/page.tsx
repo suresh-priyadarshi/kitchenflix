@@ -110,7 +110,7 @@ export default async function AdminProducts({
                     <td className="space-x-3 p-3 text-right text-xs font-bold">
                       <Link href={`/admin/products/${p.id}`} className="text-slate-800 hover:underline">Edit</Link>
                       <Link href={`/admin/products/new?from=${p.id}`} className="text-slate-500 hover:underline">Duplicate</Link>
-                      <Link href={`/product/${p.slug}`} target="_blank" className="text-amber-700 hover:underline">View</Link>
+                      <Link href={`/${p.categorySlug}/${p.slug}`} target="_blank" className="text-amber-700 hover:underline">View</Link>
                     </td>
                   </tr>
                 ))}
