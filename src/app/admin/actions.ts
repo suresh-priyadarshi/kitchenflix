@@ -3,7 +3,7 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { asc, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import type { ResultSetHeader } from 'mysql2/promise';
 import { db, pool } from '@/db';
 import { categories, pages, posts, priceHistory, products, settings } from '@/db/schema';
@@ -14,7 +14,8 @@ import { DEFAULT_PAGES } from '@/lib/default-pages';
 import { ensureSchema } from '@/lib/schema-sql';
 import { SETTING_DEFS } from '@/lib/settings';
 import { slugify } from '@/lib/format';
-import { amazonConfigured, fetchItems } from '@/lib/amazon';
+import { amazonConfigured } from '@/lib/amazon';
+import { refreshBatch } from '@/lib/price-refresh';
 import { bool, lines, num, parseFaqs, parseSpecs, str } from '@/lib/form';
 import { productFromSeed, productToRow } from '@/lib/mappers';
 import type { ProductInput } from '@/lib/types';
@@ -418,37 +419,7 @@ export async function deleteMediaAction(fd: FormData) {
 export async function refreshAmazonPricesAction() {
   await assertAdmin();
   if (!amazonConfigured()) redirect('/admin/products?amazonerr=API%20not%20connected');
-
-  const rows = await db.select().from(products).orderBy(asc(products.updatedAt)).limit(300);
-  const batch = rows.filter((r) => r.asin).slice(0, 50);
-  let changed = 0;
-  let failed = '';
-
-  for (let i = 0; i < batch.length; i += 10) {
-    const chunk = batch.slice(i, i + 10);
-    try {
-      const items = await fetchItems(chunk.map((r) => String(r.asin).toUpperCase()));
-      for (const r of chunk) {
-        const it = items.get(String(r.asin).toUpperCase());
-        if (!it || !it.price) continue;
-        const id = Number(r.id);
-        if (it.price !== Number(r.currentPrice)) {
-          const set: Partial<typeof products.$inferInsert> = { currentPrice: it.price, previousPrice: Number(r.currentPrice) };
-          if (it.mrp && it.mrp >= it.price) set.mrp = it.mrp;
-          await db.update(products).set(set).where(eq(products.id, id));
-          await db.insert(priceHistory).values({ productId: id, price: it.price });
-          changed++;
-        } else {
-          await db.update(products).set({ updatedAt: new Date() }).where(eq(products.id, id));
-        }
-      }
-    } catch (e) {
-      failed = (e as Error).message;
-      break;
-    }
-    if (i + 10 < batch.length) await new Promise((res) => setTimeout(res, 1100)); // API limit: 1 request/second
-  }
-
+  const r = await refreshBatch(50);
   refreshSite();
-  redirect(`/admin/products?amazon=${changed}${failed ? `&amazonerr=${encodeURIComponent(failed.slice(0, 200))}` : ''}`);
+  redirect(`/admin/products?amazon=${r.changed}${r.error ? `&amazonerr=${encodeURIComponent(r.error.slice(0, 200))}` : ''}`);
 }
