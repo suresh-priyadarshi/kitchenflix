@@ -114,7 +114,11 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <div className="flex items-center gap-2">
               <SearchModal products={products} />
               <details className="relative md:hidden">
-                <summary className="cursor-pointer list-none rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 marker:hidden">Menu</summary>
+                <summary aria-label="Menu" className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-lg border border-slate-200 text-slate-700 marker:hidden hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <path d="M3 5h14M3 10h14M3 15h14" />
+                  </svg>
+                </summary>
                 <div className="absolute right-0 top-full mt-2 max-h-[70vh] w-64 overflow-y-auto rounded-xl border border-slate-200 bg-white p-4 shadow-lg">
                   <ul className="space-y-2 text-sm font-medium text-slate-700">
                     <li><Link href="/compare">Compare</Link></li>
