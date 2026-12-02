@@ -57,11 +57,12 @@ export function SearchModal({ products }: { products: ProductRecord[] }) {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-600 hover:border-slate-300 hover:bg-white transition"
+        aria-label="Search"
+        className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2 text-sm text-slate-600 transition hover:border-slate-300 hover:bg-white md:px-3 md:py-1.5"
       >
-        <Search className="h-4 w-4 text-slate-400" />
-        <span>Search products or budget…</span>
-        <kbd className="ml-2 rounded bg-white px-1.5 py-0.5 text-xs font-medium text-slate-500 border border-slate-200">
+        <Search className="h-5 w-5 text-slate-600 md:h-4 md:w-4 md:text-slate-400" />
+        <span className="hidden md:inline">Search products or budget…</span>
+        <kbd className="ml-2 hidden rounded border border-slate-200 bg-white px-1.5 py-0.5 text-xs font-medium text-slate-500 md:inline">
           Ctrl K
         </kbd>
       </button>
