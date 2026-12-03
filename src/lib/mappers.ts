@@ -143,6 +143,7 @@ export function categoryFromRow(r: CategoryRow): CategoryRecord {
     sortOrder: Number(r.sortOrder || 0),
     image: r.image || '',
     icon: r.icon || '',
+    iconSvg: r.iconSvg || '',
   };
 }
 
@@ -150,7 +151,7 @@ export function categoryFromSeed(
   c: { slug: string; name: string; groupName: string; startingPrice: number },
   i: number
 ): CategoryRecord {
-  return { ...c, intro: '', faqs: [], seoTitle: '', seoDescription: '', sortOrder: i, image: '', icon: '' };
+  return { ...c, intro: '', faqs: [], seoTitle: '', seoDescription: '', sortOrder: i, image: '', icon: '', iconSvg: '' };
 }
 
 export function postFromRow(r: PostRow): PostRecord {

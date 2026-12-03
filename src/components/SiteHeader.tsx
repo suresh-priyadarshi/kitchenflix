@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SearchModal } from './SearchModal';
+import { CategoryIcon } from './CategoryIcon';
 import type { ProductRecord } from '@/lib/types';
 
 export interface NavGroup {
   name: string;
-  items: { slug: string; name: string; count: number; icon: string }[];
+  items: { slug: string; name: string; count: number; icon: string; iconSvg: string }[];
 }
 
 const GROUP_ICON: Record<string, string> = { Cooking: '🍳', Kitchen: '🍽️', Home: '🏠' };
@@ -150,7 +151,9 @@ export function SiteHeader({
                                     className="flex items-center justify-between rounded-lg px-2.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-amber-50 hover:text-amber-800"
                                   >
                                     <span className="flex items-center gap-2.5">
-                                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-slate-100 text-base">{c.icon}</span>
+                                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-slate-100 text-slate-700">
+                                        <CategoryIcon emoji={c.icon} svg={c.iconSvg} size={18} />
+                                      </span>
                                       {c.name}
                                     </span>
                                     <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">{c.count}</span>
@@ -248,7 +251,7 @@ export function SiteHeader({
                                 className="block rounded-lg border border-slate-200 px-3 py-2.5 transition hover:border-amber-400 hover:bg-amber-50"
                               >
                                 <span className="flex items-center gap-2">
-                                  <span className="text-xl leading-none">{c.icon}</span>
+                                  <CategoryIcon emoji={c.icon} svg={c.iconSvg} size={22} className="text-slate-700" />
                                   <span className="min-w-0">
                                     <span className="block text-[13px] font-semibold leading-snug text-slate-900">{c.name}</span>
                                     <span className="text-[11px] text-slate-500">{c.count} items</span>

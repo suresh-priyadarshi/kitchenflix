@@ -15,6 +15,7 @@ import { ensureSchema } from '@/lib/schema-sql';
 import { SETTING_DEFS } from '@/lib/settings';
 import { slugify } from '@/lib/format';
 import { isHtmlContent, sanitizeHtml } from '@/lib/html';
+import { sanitizeSvg } from '@/lib/svg';
 import { amazonConfigured } from '@/lib/amazon';
 import { refreshBatch } from '@/lib/price-refresh';
 import { deleteMedia, updateMedia } from '@/lib/media';
@@ -287,6 +288,7 @@ export async function saveCategoryAction(fd: FormData) {
     sortOrder: num(fd, 'sortOrder', 0),
     image: str(fd, 'image'),
     icon: str(fd, 'icon').slice(0, 8),
+    iconSvg: sanitizeSvg(String(fd.get('iconSvg') || '')),
   };
 
   try {

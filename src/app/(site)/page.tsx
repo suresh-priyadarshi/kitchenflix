@@ -4,6 +4,7 @@ import { getSettings } from '@/lib/settings';
 import { fmtDate, inr } from '@/lib/format';
 import { WhatsAppBox } from '@/components/WhatsAppBox';
 import { categoryIcon } from '@/lib/category-icon';
+import { CategoryIcon } from '@/components/CategoryIcon';
 
 export const dynamic = 'force-dynamic';
 
@@ -66,12 +67,12 @@ export default async function HomePage() {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={img} alt={c.name} loading="lazy" className="h-full w-full object-contain p-2" />
                     ) : (
-                      <span className="text-5xl">{categoryIcon(c)}</span>
+                      <CategoryIcon emoji={categoryIcon(c)} svg={c.iconSvg} size={56} className="text-slate-400" />
                     )}
                   </div>
                 </Link>
                 <div className="flex flex-1 flex-col p-3">
-                  <Link href={`/${c.slug}`} className="text-sm font-bold leading-snug text-slate-900 hover:text-amber-700 md:text-base"><span className="mr-1.5">{categoryIcon(c)}</span>{c.name}</Link>
+                  <Link href={`/${c.slug}`} className="text-sm font-bold leading-snug text-slate-900 hover:text-amber-700 md:text-base"><CategoryIcon emoji={categoryIcon(c)} svg={c.iconSvg} size={18} className="mr-1.5 align-[-3px] text-slate-700" />{c.name}</Link>
                   <p className="mt-0.5 text-[11px] text-slate-500">
                     {c.count} items{c.count > 0 ? ` · from ${inr(c.startingPrice)}` : ''}
                   </p>

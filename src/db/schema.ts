@@ -34,6 +34,7 @@ export const categories = mysqlTable('categories', {
   sortOrder: int('sort_order').default(0).notNull(),
   image: text('image'),
   icon: varchar('icon', { length: 16 }).default('').notNull(),
+  iconSvg: text('icon_svg'),
   updatedAt: timestamp('updated_at').defaultNow().onUpdateNow().notNull(),
 });
 

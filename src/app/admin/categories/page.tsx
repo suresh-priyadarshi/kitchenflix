@@ -4,6 +4,7 @@ import { getAllProductsAdmin, getCategoriesAdmin } from '@/lib/data';
 import { faqsToText } from '@/lib/form';
 import { ImageField } from '@/components/ImageField';
 import { RichTextEditor } from '@/components/RichTextEditor';
+import { SvgIconField } from '@/components/SvgIconField';
 import { deleteCategoryAction, saveCategoryAction } from '../actions';
 import {
   AdminShell, Card, ERROR_TEXT, Field, Notice, PageHeader, btnDanger, btnPrimary, inputCls,
@@ -75,6 +76,9 @@ export default async function AdminCategories({
               </Field>
               <Field label="Icon (emoji)" help="Shown in the menu. Leave empty to pick one automatically from the name, e.g. 🍟 🔥 🧊 💧">
                 <input name="icon" maxLength={8} defaultValue={editing?.icon || ''} placeholder="🍳" className={inputCls} />
+              </Field>
+              <Field label="Custom SVG icon (optional, replaces the emoji)" help="Paste the full SVG code, e.g. from lucide.dev or heroicons.com (use the outline style, stroke=currentColor). It takes the site colours automatically." full>
+                <SvgIconField key={editing?.id ?? 'new'} name="iconSvg" defaultValue={editing?.iconSvg || ''} />
               </Field>
               <Field label="Category image">
                 <ImageField name="image" defaultValue={editing?.image || ''} />

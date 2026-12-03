@@ -77,7 +77,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           whatsappUrl={s.whatsapp_url}
           groups={grouped.map(([name, list]) => ({
             name,
-            items: list.map((c) => ({ slug: c.slug, name: c.name, count: c.count, icon: categoryIcon(c) })),
+            items: list.map((c) => ({ slug: c.slug, name: c.name, count: c.count, icon: categoryIcon(c), iconSvg: c.iconSvg })),
           }))}
         />
 

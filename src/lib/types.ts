@@ -60,6 +60,7 @@ export interface CategoryRecord {
   sortOrder: number;
   image: string;
   icon: string;
+  iconSvg: string;
 }
 
 export interface PostRecord {
