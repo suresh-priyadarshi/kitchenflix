@@ -38,3 +38,9 @@ html { scroll-behavior: smooth; }
 .kf-prose img.kf-w-100 { width: 100%; }
 .kf-editor img { cursor: pointer; }
 .kf-editor img.kf-sel { outline: 3px solid #f59e0b; }
+
+/* Mobile menu drawer */
+@keyframes kfSlide { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes kfFade { from { opacity: 0; } to { opacity: 1; } }
+.kf-slide { animation: kfSlide 0.22s ease-out; }
+.kf-fade { animation: kfFade 0.2s ease-out; }
