@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Script from 'next/script';
 import { getAllProducts, getCategoriesWithStats, getPages, groupCategories } from '@/lib/data';
 import { getSettings, parseLinkLines } from '@/lib/settings';
-import { SearchModal } from '@/components/SearchModal';
+import { SiteHeader } from '@/components/SiteHeader';
 import '../globals.css';
 
 export const dynamic = 'force-dynamic';
@@ -44,7 +44,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const grouped = groupCategories(cats);
   const footerPages = pages.filter((p) => p.inFooter);
   const budgetLinks = parseLinkLines(s.budget_links);
-  const [namePre, ...nameRest] = s.site_name.split('.');
   const gaOk = /^G-[A-Z0-9]+$/i.test(s.ga_id);
 
   return (
@@ -71,75 +70,15 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           </div>
         )}
 
-        <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5">
-            <div className="flex items-center gap-6">
-              <Link href="/" className="text-lg font-extrabold tracking-tight text-slate-900">
-                {nameRest.length ? (
-                  <>
-                    {namePre}
-                    <span className="text-amber-600">.{nameRest.join('.')}</span>
-                  </>
-                ) : (
-                  namePre
-                )}
-              </Link>
-              <nav className="hidden items-center gap-5 text-sm font-medium text-slate-600 md:flex">
-                <div className="group relative">
-                  <Link href="/#categories" className="hover:text-slate-900">Categories ▾</Link>
-                  <div className="invisible absolute left-0 top-full z-50 w-[540px] rounded-xl border border-slate-200 bg-white p-4 opacity-0 shadow-lg transition group-hover:visible group-hover:opacity-100">
-                    <div className="grid grid-cols-3 gap-4">
-                      {grouped.map(([group, list]) => (
-                        <div key={group}>
-                          <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">{group}</p>
-                          <ul className="space-y-1">
-                            {list.map((c) => (
-                              <li key={c.slug}>
-                                <Link href={`/${c.slug}`} className="text-sm text-slate-700 hover:text-amber-700">
-                                  {c.name} <span className="text-xs text-slate-400">{c.count}</span>
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                <Link href="/compare" className="hover:text-slate-900">Compare</Link>
-                <Link href="/blog" className="hover:text-slate-900">Guides</Link>
-                <Link href="/#price-drops" className="hover:text-slate-900">Price Drops</Link>
-              </nav>
-            </div>
-            <div className="flex items-center gap-2">
-              <SearchModal products={products} />
-              <details className="relative md:hidden">
-                <summary aria-label="Menu" className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-lg border border-slate-200 text-slate-700 marker:hidden hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
-                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                    <path d="M3 5h14M3 10h14M3 15h14" />
-                  </svg>
-                </summary>
-                <div className="absolute right-0 top-full mt-2 max-h-[70vh] w-64 overflow-y-auto rounded-xl border border-slate-200 bg-white p-4 shadow-lg">
-                  <ul className="space-y-2 text-sm font-medium text-slate-700">
-                    <li><Link href="/compare">Compare</Link></li>
-                    <li><Link href="/blog">Guides</Link></li>
-                    <li><Link href="/#price-drops">Price Drops</Link></li>
-                  </ul>
-                  {grouped.map(([group, list]) => (
-                    <div key={group} className="mt-3 border-t border-slate-100 pt-3">
-                      <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">{group}</p>
-                      <ul className="space-y-1.5 text-sm text-slate-700">
-                        {list.map((c) => (
-                          <li key={c.slug}><Link href={`/${c.slug}`}>{c.name}</Link></li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              </details>
-            </div>
-          </div>
-        </header>
+        <SiteHeader
+          siteName={s.site_name}
+          products={products}
+          whatsappUrl={s.whatsapp_url}
+          groups={grouped.map(([name, list]) => ({
+            name,
+            items: list.map((c) => ({ slug: c.slug, name: c.name, count: c.count })),
+          }))}
+        />
 
         <main className="mx-auto max-w-7xl overflow-x-hidden px-3 py-5 sm:px-4 sm:py-8">{children}</main>
 
