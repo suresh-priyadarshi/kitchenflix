@@ -72,7 +72,7 @@ export default async function HomePage() {
                   </div>
                 </Link>
                 <div className="flex flex-1 flex-col p-3">
-                  <Link href={`/${c.slug}`} className="text-sm font-bold leading-snug text-slate-900 hover:text-amber-700 md:text-base"><CategoryIcon emoji={categoryIcon(c)} svg={c.iconSvg} size={18} className="mr-1.5 align-[-3px] text-slate-700" />{c.name}</Link>
+                  <Link href={`/${c.slug}`} className="text-sm font-bold leading-snug text-slate-900 hover:text-amber-700 md:text-base">{c.name}</Link>
                   <p className="mt-0.5 text-[11px] text-slate-500">
                     {c.count} items{c.count > 0 ? ` · from ${inr(c.startingPrice)}` : ''}
                   </p>
