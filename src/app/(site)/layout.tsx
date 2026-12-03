@@ -4,6 +4,7 @@ import Script from 'next/script';
 import { getAllProducts, getCategoriesWithStats, getPages, groupCategories } from '@/lib/data';
 import { getSettings, parseLinkLines } from '@/lib/settings';
 import { SiteHeader } from '@/components/SiteHeader';
+import { categoryIcon } from '@/lib/category-icon';
 import '../globals.css';
 
 export const dynamic = 'force-dynamic';
@@ -76,7 +77,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           whatsappUrl={s.whatsapp_url}
           groups={grouped.map(([name, list]) => ({
             name,
-            items: list.map((c) => ({ slug: c.slug, name: c.name, count: c.count })),
+            items: list.map((c) => ({ slug: c.slug, name: c.name, count: c.count, icon: categoryIcon(c) })),
           }))}
         />
 

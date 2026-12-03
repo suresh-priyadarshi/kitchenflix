@@ -59,6 +59,7 @@ export interface CategoryRecord {
   seoDescription: string;
   sortOrder: number;
   image: string;
+  icon: string;
 }
 
 export interface PostRecord {

@@ -73,6 +73,9 @@ export default async function AdminCategories({
               <Field label="Fallback “from ₹” price" help="Used only while the category has no products.">
                 <input type="number" name="startingPrice" defaultValue={editing?.startingPrice || 0} className={inputCls} />
               </Field>
+              <Field label="Icon (emoji)" help="Shown in the menu. Leave empty to pick one automatically from the name, e.g. 🍟 🔥 🧊 💧">
+                <input name="icon" maxLength={8} defaultValue={editing?.icon || ''} placeholder="🍳" className={inputCls} />
+              </Field>
               <Field label="Category image">
                 <ImageField name="image" defaultValue={editing?.image || ''} />
               </Field>

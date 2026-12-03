@@ -95,6 +95,7 @@ const ALTERS = [
   `ALTER TABLE categories ADD COLUMN seo_description VARCHAR(300) NOT NULL DEFAULT ''`,
   `ALTER TABLE categories ADD COLUMN sort_order INT NOT NULL DEFAULT 0`,
   `ALTER TABLE categories ADD COLUMN image TEXT NULL`,
+  `ALTER TABLE categories ADD COLUMN icon VARCHAR(16) NOT NULL DEFAULT ''`,
   `ALTER TABLE products ADD COLUMN badge VARCHAR(40) NOT NULL DEFAULT ''`,
   `ALTER TABLE products ADD COLUMN is_published TINYINT(1) NOT NULL DEFAULT 1`,
   `ALTER TABLE products ADD COLUMN flipkart_price INT NULL`,

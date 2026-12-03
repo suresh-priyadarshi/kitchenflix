@@ -33,6 +33,7 @@ export const categories = mysqlTable('categories', {
   seoDescription: varchar('seo_description', { length: 300 }).default('').notNull(),
   sortOrder: int('sort_order').default(0).notNull(),
   image: text('image'),
+  icon: varchar('icon', { length: 16 }).default('').notNull(),
   updatedAt: timestamp('updated_at').defaultNow().onUpdateNow().notNull(),
 });
 

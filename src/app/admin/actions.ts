@@ -286,6 +286,7 @@ export async function saveCategoryAction(fd: FormData) {
     seoDescription: str(fd, 'seoDescription'),
     sortOrder: num(fd, 'sortOrder', 0),
     image: str(fd, 'image'),
+    icon: str(fd, 'icon').slice(0, 8),
   };
 
   try {

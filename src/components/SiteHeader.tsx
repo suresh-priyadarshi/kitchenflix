@@ -8,7 +8,7 @@ import type { ProductRecord } from '@/lib/types';
 
 export interface NavGroup {
   name: string;
-  items: { slug: string; name: string; count: number }[];
+  items: { slug: string; name: string; count: number; icon: string }[];
 }
 
 const GROUP_ICON: Record<string, string> = { Cooking: '🍳', Kitchen: '🍽️', Home: '🏠' };
@@ -149,7 +149,10 @@ export function SiteHeader({
                                     href={`/${c.slug}`}
                                     className="flex items-center justify-between rounded-lg px-2.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-amber-50 hover:text-amber-800"
                                   >
-                                    <span>{c.name}</span>
+                                    <span className="flex items-center gap-2.5">
+                                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-slate-100 text-base">{c.icon}</span>
+                                      {c.name}
+                                    </span>
                                     <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">{c.count}</span>
                                   </Link>
                                 </li>
@@ -216,28 +219,7 @@ export function SiteHeader({
             </div>
 
             <div className="flex-1 overflow-y-auto px-4 py-4">
-              <ul className="space-y-2">
-                {LINKS.map((l) => (
-                  <li key={l.href}>
-                    <Link
-                      href={l.href}
-                      onClick={() => setDrawer(false)}
-                      className={`flex items-center gap-3 rounded-xl border p-3 transition ${
-                        isActive(l.href) ? 'border-amber-300 bg-amber-50' : 'border-slate-200 hover:border-slate-300'
-                      }`}
-                    >
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-amber-100 text-lg">{l.icon}</span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-bold text-slate-900">{l.label}</span>
-                        <span className="block truncate text-xs text-slate-500">{l.desc}</span>
-                      </span>
-                      <span className="text-slate-400">›</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-
-              <p className="mb-2 mt-6 text-xs font-extrabold uppercase tracking-wider text-slate-400">Shop by category</p>
+              <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-slate-400">Shop by category</p>
               <div className="space-y-2">
                 {groups.map((g) => {
                   const open = openGroup === g.name;
@@ -265,8 +247,13 @@ export function SiteHeader({
                                 onClick={() => setDrawer(false)}
                                 className="block rounded-lg border border-slate-200 px-3 py-2.5 transition hover:border-amber-400 hover:bg-amber-50"
                               >
-                                <span className="block text-[13px] font-semibold leading-snug text-slate-900">{c.name}</span>
-                                <span className="text-[11px] text-slate-500">{c.count} models</span>
+                                <span className="flex items-center gap-2">
+                                  <span className="text-xl leading-none">{c.icon}</span>
+                                  <span className="min-w-0">
+                                    <span className="block text-[13px] font-semibold leading-snug text-slate-900">{c.name}</span>
+                                    <span className="text-[11px] text-slate-500">{c.count} items</span>
+                                  </span>
+                                </span>
                               </Link>
                             </li>
                           ))}
@@ -276,6 +263,28 @@ export function SiteHeader({
                   );
                 })}
               </div>
+
+              <p className="mb-2 mt-6 text-xs font-extrabold uppercase tracking-wider text-slate-400">Explore</p>
+              <ul className="space-y-2">
+                {LINKS.map((l) => (
+                  <li key={l.href}>
+                    <Link
+                      href={l.href}
+                      onClick={() => setDrawer(false)}
+                      className={`flex items-center gap-3 rounded-xl border p-3 transition ${
+                        isActive(l.href) ? 'border-amber-300 bg-amber-50' : 'border-slate-200 hover:border-slate-300'
+                      }`}
+                    >
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-amber-100 text-lg">{l.icon}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-bold text-slate-900">{l.label}</span>
+                        <span className="block truncate text-xs text-slate-500">{l.desc}</span>
+                      </span>
+                      <span className="text-slate-400">›</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
 
             {whatsappUrl && (

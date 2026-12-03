@@ -3,6 +3,7 @@ import { getBrands, getCategoriesWithStats, getPosts, getWeeklyPriceDrops } from
 import { getSettings } from '@/lib/settings';
 import { fmtDate, inr } from '@/lib/format';
 import { WhatsAppBox } from '@/components/WhatsAppBox';
+import { categoryIcon } from '@/lib/category-icon';
 
 export const dynamic = 'force-dynamic';
 
@@ -65,14 +66,14 @@ export default async function HomePage() {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={img} alt={c.name} loading="lazy" className="h-full w-full object-contain p-2" />
                     ) : (
-                      <span className="px-2 text-center text-xs font-semibold text-slate-400">{c.name}</span>
+                      <span className="text-5xl">{categoryIcon(c)}</span>
                     )}
                   </div>
                 </Link>
                 <div className="flex flex-1 flex-col p-3">
-                  <Link href={`/${c.slug}`} className="text-sm font-bold leading-snug text-slate-900 hover:text-amber-700 md:text-base">{c.name}</Link>
+                  <Link href={`/${c.slug}`} className="text-sm font-bold leading-snug text-slate-900 hover:text-amber-700 md:text-base"><span className="mr-1.5">{categoryIcon(c)}</span>{c.name}</Link>
                   <p className="mt-0.5 text-[11px] text-slate-500">
-                    {c.count} models{c.count > 0 ? ` · from ${inr(c.startingPrice)}` : ''}
+                    {c.count} items{c.count > 0 ? ` · from ${inr(c.startingPrice)}` : ''}
                   </p>
                   {c.pick && (
                     <div className="mt-3 flex flex-1 flex-col justify-end">
