@@ -155,7 +155,7 @@ export async function ProductView({ slug }: { slug: string }) {
     <div className="space-y-4 pb-16 md:pb-0">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <nav className="flex flex-wrap items-center gap-1 text-[11px] text-slate-500">
+      <nav className="flex flex-wrap items-center gap-1 text-xs text-slate-500">
         <Link href="/" className="hover:text-slate-900">Home</Link> <span>/</span>
         <Link href={`/${product.categorySlug}`} className="hover:text-slate-900">{product.categoryName}</Link> <span>/</span>
         <span className="max-w-[55vw] truncate text-slate-700">{product.title}</span>
@@ -170,32 +170,32 @@ export async function ProductView({ slug }: { slug: string }) {
 
           <div className="space-y-2.5 p-4 md:p-5">
             <div className="flex flex-wrap items-center gap-1.5">
-              {product.badge && <span className="rounded-full bg-amber-500 px-2.5 py-0.5 text-[10px] font-extrabold text-slate-950">★ {product.badge}</span>}
-              {product.isEditorPick && <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-extrabold text-white">Our pick</span>}
-              <Link href={`/brands/${product.brand.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} className="rounded-full border border-slate-200 px-2.5 py-0.5 text-[10px] font-bold text-slate-600 hover:border-slate-400">
+              {product.badge && <span className="rounded-full bg-amber-500 px-2.5 py-0.5 text-xs font-extrabold text-slate-950">★ {product.badge}</span>}
+              {product.isEditorPick && <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-extrabold text-white">Our pick</span>}
+              <Link href={`/brands/${product.brand.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} className="rounded-full border border-slate-200 px-2.5 py-0.5 text-xs font-bold text-slate-600 hover:border-slate-400">
                 {product.brand}
               </Link>
             </div>
 
-            <h1 className="break-words text-lg font-extrabold leading-snug text-slate-900 sm:text-xl md:text-2xl">{product.title}</h1>
+            <h1 className="break-words text-xl font-extrabold leading-snug text-slate-900 sm:text-2xl md:text-3xl">{product.title}</h1>
 
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
               <span className="flex items-center gap-1.5">
                 <Stars rating={ratingNum} />
                 <b className="text-slate-900">{product.amazonRating}</b>
                 <span className="text-slate-500">({product.amazonReviewCount.toLocaleString('en-IN')})</span>
               </span>
-              <a href="#verdict" className={`rounded-full ${st.soft} px-2.5 py-0.5 text-[11px] font-extrabold ${st.text}`}>
+              <a href="#verdict" className={`rounded-full ${st.soft} px-2.5 py-0.5 text-xs font-extrabold ${st.text}`}>
                 Score {total}/100 · {st.label}
               </a>
             </div>
 
-            {product.bestFor && <p className="text-[13px] text-slate-700"><b className="text-slate-900">Best for:</b> {product.bestFor}</p>}
+            {product.bestFor && <p className="text-sm text-slate-700"><b className="text-slate-900">Best for:</b> {product.bestFor}</p>}
 
             {Object.keys(product.specs).length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {Object.entries(product.specs).slice(0, 4).map(([k, v]) => (
-                  <span key={k} className="rounded-md border border-slate-200 px-2 py-0.5 text-[10px] text-slate-600">
+                  <span key={k} className="rounded-md border border-slate-200 px-2 py-0.5 text-xs text-slate-600">
                     <b className="text-slate-800">{k}:</b> {v}
                   </span>
                 ))}
@@ -205,14 +205,14 @@ export async function ProductView({ slug }: { slug: string }) {
             {/* price + buttons */}
             <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3">
               <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                <p className="text-2xl font-black text-slate-900">{inr(product.currentPrice)}</p>
+                <p className="text-3xl font-black text-slate-900">{inr(product.currentPrice)}</p>
                 {off > 0 && (
                   <>
-                    <p className="text-xs text-slate-400 line-through">{inr(product.mrp)}</p>
-                    <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-extrabold text-white">{off}% OFF</span>
+                    <p className="text-sm text-slate-400 line-through">{inr(product.mrp)}</p>
+                    <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-xs font-extrabold text-white">{off}% OFF</span>
                   </>
                 )}
-                {product.lowestInDays > 0 && <span className="text-[11px] font-bold text-emerald-700">📉 lowest in {product.lowestInDays} days</span>}
+                {product.lowestInDays > 0 && <span className="text-xs font-bold text-emerald-700">📉 lowest in {product.lowestInDays} days</span>}
               </div>
 
               <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -220,7 +220,7 @@ export async function ProductView({ slug }: { slug: string }) {
                   href={product.affiliateUrl}
                   target="_blank"
                   rel="nofollow sponsored noopener"
-                  className="rounded-lg bg-amber-400 px-4 py-2 text-sm font-extrabold text-slate-950 transition hover:bg-amber-300"
+                  className="rounded-lg bg-amber-400 px-5 py-2.5 text-base font-extrabold text-slate-950 transition hover:bg-amber-300"
                 >
                   Buy on Amazon →
                 </a>
@@ -229,14 +229,14 @@ export async function ProductView({ slug }: { slug: string }) {
                     href={product.flipkartUrl}
                     target="_blank"
                     rel="nofollow sponsored noopener"
-                    className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-blue-500"
+                    className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-blue-500"
                   >
                     Flipkart{product.flipkartPrice ? ` ${inr(product.flipkartPrice)}` : ''}
                   </a>
                 )}
                 <Link
                   href={`/compare?models=${[product.slug, ...alts.slice(0, 2).map((a) => a.slug)].join(',')}`}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
+                  className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
                 >
                   Compare
                 </Link>
@@ -244,13 +244,13 @@ export async function ProductView({ slug }: { slug: string }) {
                   href={`https://api.whatsapp.com/send?text=${shareText}`}
                   target="_blank"
                   rel="noopener"
-                  className="flex items-center gap-1.5 rounded-lg bg-[#25D366] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#1ebe5b]"
+                  className="flex items-center gap-1.5 rounded-lg bg-[#25D366] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#1ebe5b]"
                 >
-                  <WhatsAppIcon size={14} /> Share
+                  <WhatsAppIcon size={16} /> Share
                 </a>
               </div>
 
-              <p className="mt-2 text-[10px] leading-snug text-slate-500">
+              <p className="mt-2 text-xs leading-snug text-slate-500">
                 Price from our last check{product.updatedAt ? ` (${fmtDate(product.updatedAt)})` : ''}; Amazon shows today’s price. We earn a small commission at no extra cost to you.{' '}
                 <Link href="/affiliate-disclosure" className="underline">Learn more</Link>
                 {product.warranty ? ` · Warranty: ${product.warranty}` : ''}
@@ -261,26 +261,26 @@ export async function ProductView({ slug }: { slug: string }) {
       </section>
 
       {/* ================= TABS ================= */}
-      <nav className="sticky top-[57px] z-30 flex gap-5 overflow-x-auto border-b border-slate-200 bg-slate-50 px-1 text-xs font-bold text-slate-500">
-        {[['verdict', 'Verdict & score'], ['compare', 'Compare'], ['specs', 'Specs'], ['faq', 'FAQ']].map(([id, label]) => (
-          <a key={id} href={`#${id}`} className="whitespace-nowrap border-b-2 border-transparent py-2.5 transition hover:border-amber-500 hover:text-amber-800">{label}</a>
+      <nav className="sticky top-[57px] z-30 flex gap-5 overflow-x-auto border-b border-slate-200 bg-slate-50 px-1 text-sm font-bold text-slate-500">
+        {[['verdict', 'Verdict & score'], ['specs', 'Specs'], ['compare', 'Compare'], ['faq', 'FAQ']].map(([id, label]) => (
+          <a key={id} href={`#${id}`} className="whitespace-nowrap border-b-2 border-transparent py-3 transition hover:border-amber-500 hover:text-amber-800">{label}</a>
         ))}
       </nav>
 
       {/* ================= REVIEW (one card) ================= */}
       <section id="verdict" className="scroll-mt-28 overflow-hidden rounded-2xl border border-slate-200 bg-white">
         <div className="flex items-center justify-between gap-3 bg-slate-900 px-4 py-2.5 text-white">
-          <h2 className="text-sm font-extrabold">Indian Kitchen Score™ <span className="ml-1 font-medium text-slate-400">scored for Indian homes</span></h2>
-          <Link href="/methodology" className="shrink-0 text-[11px] font-bold text-amber-300 hover:underline">How we score</Link>
+          <h2 className="text-base font-extrabold">Indian Kitchen Score™ <span className="ml-1 font-medium text-slate-400">scored for Indian homes</span></h2>
+          <Link href="/methodology" className="shrink-0 text-xs font-bold text-amber-300 hover:underline">How we score</Link>
         </div>
 
         <div className="divide-y divide-slate-100">
           {/* score */}
           <div className="grid gap-4 p-4 md:grid-cols-[170px_minmax(0,1fr)] md:gap-6">
             <div className="flex items-center gap-4 md:flex-col md:gap-2 md:text-center">
-              <ScoreRing score={total} size={104} />
-              <div className="space-y-0.5 text-[11px] text-slate-500">
-                <p><span className={`rounded-full ${st.soft} px-2 py-0.5 text-[11px] font-extrabold ${st.text}`}>{st.label}</span></p>
+              <ScoreRing score={total} size={120} />
+              <div className="space-y-1 text-sm text-slate-500">
+                <p><span className={`rounded-full ${st.soft} px-2 py-0.5 text-xs font-extrabold ${st.text}`}>{st.label}</span></p>
                 <p><b className="text-slate-900">{ordinal(rank)}</b> of {ranked.length} in {product.categoryName}</p>
                 <p>
                   Category avg <b className="text-slate-900">{avgTotal}</b>{' '}
@@ -290,21 +290,21 @@ export async function ProductView({ slug }: { slug: string }) {
               </div>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {FACTORS.map((f) => {
                 const v = product.score[f.key];
                 const fs = scoreStyle(v);
                 const avg = avgOf((p) => p.score[f.key]);
                 return (
                   <div key={f.key} title={f.desc}>
-                    <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center justify-between gap-2 text-sm">
                       <p className="font-bold text-slate-800">
-                        {f.label} <span className="ml-1 text-[10px] font-medium text-slate-400">{f.weight}%</span>
+                        {f.label} <span className="ml-1 text-xs font-medium text-slate-400">{f.weight}%</span>
                       </p>
                       <p className={`font-black ${fs.text}`}>{v}</p>
                     </div>
-                    <div className="relative mt-1 h-2 rounded-full bg-slate-100">
-                      <div className={`h-2 rounded-full ${fs.bar}`} style={{ width: `${Math.min(100, v)}%` }} />
+                    <div className="relative mt-1.5 h-2.5 rounded-full bg-slate-100">
+                      <div className={`h-2.5 rounded-full ${fs.bar}`} style={{ width: `${Math.min(100, v)}%` }} />
                       {ranked.length > 1 && (
                         <span title={`Category average ${avg}`} className="absolute top-1/2 h-3.5 w-0.5 -translate-y-1/2 rounded bg-slate-700/70" style={{ left: `${Math.min(99, avg)}%` }} />
                       )}
@@ -312,38 +312,38 @@ export async function ProductView({ slug }: { slug: string }) {
                   </div>
                 );
               })}
-              <p className="text-[10px] text-slate-400">% = weight in the score. The dark tick marks the category average. A research-based judgment, not a lab test.</p>
+              <p className="text-xs text-slate-400">% = weight in the score. The dark tick marks the category average. A research-based judgment, not a lab test.</p>
             </div>
           </div>
 
           {/* bottom line */}
-          <div className="border-l-4 border-emerald-500 bg-emerald-50/60 px-4 py-3 text-[13px] leading-relaxed text-slate-800">
+          <div className="border-l-4 border-emerald-500 bg-emerald-50/60 px-4 py-3 text-sm leading-relaxed text-slate-800">
             <b className="text-emerald-800">Bottom line:</b> {product.verdict}
           </div>
 
           {/* pros / cons / fit */}
-          <div className="grid gap-x-6 gap-y-4 p-4 text-[13px] md:grid-cols-2">
+          <div className="grid gap-x-6 gap-y-4 p-4 text-sm md:grid-cols-2">
             <div>
-              <h3 className="mb-1.5 text-xs font-extrabold uppercase tracking-wide text-emerald-700">👍 What we like</h3>
+              <h3 className="mb-1.5 text-sm font-extrabold tracking-wide text-emerald-700">👍 What we like</h3>
               <ul className="space-y-1 text-slate-700">
                 {product.pros.map((x) => <li key={x} className="flex gap-1.5"><span className="text-emerald-600">✓</span><span>{x}</span></li>)}
               </ul>
             </div>
             <div>
-              <h3 className="mb-1.5 text-xs font-extrabold uppercase tracking-wide text-rose-700">👎 What could be better</h3>
+              <h3 className="mb-1.5 text-sm font-extrabold tracking-wide text-rose-700">👎 What could be better</h3>
               <ul className="space-y-1 text-slate-700">
                 {product.cons.map((x) => <li key={x} className="flex gap-1.5"><span className="text-rose-600">✕</span><span>{x}</span></li>)}
               </ul>
             </div>
             {product.goodFit.length > 0 && (
               <div>
-                <h3 className="mb-1.5 text-xs font-extrabold uppercase tracking-wide text-slate-600">🎯 A good fit for</h3>
+                <h3 className="mb-1.5 text-sm font-extrabold tracking-wide text-slate-600">🎯 A good fit for</h3>
                 <ul className="space-y-1 text-slate-700">{product.goodFit.map((x) => <li key={x} className="flex gap-1.5"><span className="text-amber-600">•</span>{x}</li>)}</ul>
               </div>
             )}
             {product.skipIf.length > 0 && (
               <div>
-                <h3 className="mb-1.5 text-xs font-extrabold uppercase tracking-wide text-slate-600">🚫 Skip it if you want</h3>
+                <h3 className="mb-1.5 text-sm font-extrabold tracking-wide text-slate-600">🚫 Skip it if you want</h3>
                 <ul className="space-y-1 text-slate-700">{product.skipIf.map((x) => <li key={x} className="flex gap-1.5"><span className="text-slate-400">•</span>{x}</li>)}</ul>
               </div>
             )}
@@ -351,8 +351,8 @@ export async function ProductView({ slug }: { slug: string }) {
 
           {/* key facts */}
           <div className="p-4">
-            <h3 className="mb-1.5 text-xs font-extrabold uppercase tracking-wide text-slate-600">💡 Key facts</h3>
-            <ul className="grid gap-x-6 gap-y-1 text-[13px] text-slate-700 md:grid-cols-2">
+            <h3 className="mb-1.5 text-sm font-extrabold tracking-wide text-slate-600">💡 Key facts</h3>
+            <ul className="grid gap-x-6 gap-y-1 text-sm text-slate-700 md:grid-cols-2">
               {facts.map((f) => (
                 <li key={f} className="flex gap-1.5"><span className="text-amber-500">◆</span><span>{f}</span></li>
               ))}
@@ -361,7 +361,7 @@ export async function ProductView({ slug }: { slug: string }) {
 
           {product.details && (
             <div className="p-4">
-              <h3 className="mb-2 text-xs font-extrabold uppercase tracking-wide text-slate-600">In detail</h3>
+              <h3 className="mb-2 text-sm font-extrabold tracking-wide text-slate-600">In detail</h3>
               <Prose markdown={product.details} className="text-sm" />
             </div>
           )}
@@ -373,7 +373,7 @@ export async function ProductView({ slug }: { slug: string }) {
             ) : (
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-amber-100 text-xs font-black text-amber-800">{s.author_name.charAt(0)}</span>
             )}
-            <p className="text-[11px] text-slate-500">
+            <p className="text-xs text-slate-500">
               Researched by <b className="text-slate-700">{s.author_name}</b>{s.author_role ? ` · ${s.author_role}` : ''}. {s.author_bio}
               {product.updatedAt ? ` Updated ${fmtDate(product.updatedAt)}.` : ''}
             </p>
@@ -381,22 +381,43 @@ export async function ProductView({ slug }: { slug: string }) {
         </div>
       </section>
 
+      {/* ================= SPECS + CARE (one card) ================= */}
+      <section id="specs" className="scroll-mt-28 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <h2 className="px-4 py-3 text-lg font-extrabold text-slate-900">Full specifications</h2>
+        <dl className="grid border-t border-slate-100 text-sm sm:grid-cols-2">
+          {Object.entries(product.specs).map(([k, v], i) => (
+            <div key={k} className={`flex justify-between gap-4 border-b border-slate-100 px-4 py-2.5 ${i % 2 === 0 ? 'sm:border-r' : ''}`}>
+              <dt className="text-slate-500">{k}</dt>
+              <dd className="text-right font-semibold text-slate-900">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        {product.careTips.length > 0 && (
+          <div className="px-4 py-3">
+            <h3 className="mb-1.5 text-sm font-extrabold tracking-wide text-slate-600">🧽 Care &amp; maintenance</h3>
+            <ul className="grid gap-x-6 gap-y-1 text-sm text-slate-700 md:grid-cols-2">
+              {product.careTips.map((t) => <li key={t} className="flex gap-1.5"><span className="text-slate-400">•</span>{t}</li>)}
+            </ul>
+          </div>
+        )}
+      </section>
+
       {/* ================= COMPARE ================= */}
       {alts.length > 0 && (
         <section id="compare" className="scroll-mt-28 overflow-hidden rounded-2xl border border-slate-200 bg-white">
           <div className="flex items-center justify-between px-4 py-2.5">
-            <h2 className="text-sm font-extrabold text-slate-900">How it compares</h2>
-            <Link href={`/${product.categorySlug}`} className="text-[11px] font-bold text-amber-700 hover:underline">All {product.categoryName} →</Link>
+            <h2 className="text-lg font-extrabold text-slate-900">How it compares</h2>
+            <Link href={`/${product.categorySlug}`} className="text-xs font-bold text-amber-700 hover:underline">All {product.categoryName} →</Link>
           </div>
           <div className="overflow-x-auto border-t border-slate-100">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-sm">
               <thead className="bg-slate-50">
                 <tr>
-                  <th className="p-2.5 text-[11px] font-semibold text-slate-500">Product</th>
+                  <th className="p-3 text-xs font-semibold text-slate-500">Product</th>
                   {compareCols.map((p, i) => (
-                    <th key={p.slug} className={`min-w-[160px] p-2.5 align-top text-xs ${i === 0 ? 'bg-amber-50' : ''}`}>
+                    <th key={p.slug} className={`min-w-[170px] p-3 align-top text-sm ${i === 0 ? 'bg-amber-50' : ''}`}>
                       {i === 0 ? (
-                        <span className="text-slate-900">{p.title} <span className="rounded bg-amber-400 px-1 py-0.5 text-[9px] font-extrabold text-slate-950">THIS</span></span>
+                        <span className="text-slate-900">{p.title} <span className="rounded bg-amber-400 px-1 py-0.5 text-[11px] font-extrabold text-slate-950">THIS</span></span>
                       ) : (
                         <Link href={`/${p.categorySlug}/${p.slug}`} className="text-slate-900 hover:text-amber-700">{p.title}</Link>
                       )}
@@ -406,27 +427,27 @@ export async function ProductView({ slug }: { slug: string }) {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 <tr>
-                  <td className="p-2.5 font-medium text-slate-500">Price</td>
-                  {compareCols.map((p) => <td key={p.slug} className={`p-2.5 font-bold ${p.currentPrice === best.price ? bestCell : ''}`}>{inr(p.currentPrice)}</td>)}
+                  <td className="p-3 font-medium text-slate-500">Price</td>
+                  {compareCols.map((p) => <td key={p.slug} className={`p-3 font-bold ${p.currentPrice === best.price ? bestCell : ''}`}>{inr(p.currentPrice)}</td>)}
                 </tr>
                 <tr>
-                  <td className="p-2.5 font-medium text-slate-500">Kitchen Score</td>
-                  {compareCols.map((p) => <td key={p.slug} className={`p-2.5 ${p.score.totalScore === best.score ? bestCell : ''}`}>{p.score.totalScore}/100</td>)}
+                  <td className="p-3 font-medium text-slate-500">Kitchen Score</td>
+                  {compareCols.map((p) => <td key={p.slug} className={`p-3 ${p.score.totalScore === best.score ? bestCell : ''}`}>{p.score.totalScore}/100</td>)}
                 </tr>
                 <tr>
-                  <td className="p-2.5 font-medium text-slate-500">Amazon rating</td>
-                  {compareCols.map((p) => <td key={p.slug} className={`p-2.5 ${(parseFloat(p.amazonRating) || 0) === best.rating ? bestCell : ''}`}>★ {p.amazonRating} ({p.amazonReviewCount.toLocaleString('en-IN')})</td>)}
+                  <td className="p-3 font-medium text-slate-500">Amazon rating</td>
+                  {compareCols.map((p) => <td key={p.slug} className={`p-3 ${(parseFloat(p.amazonRating) || 0) === best.rating ? bestCell : ''}`}>★ {p.amazonRating} ({p.amazonReviewCount.toLocaleString('en-IN')})</td>)}
                 </tr>
                 {specKeys.map((k) => (
                   <tr key={k}>
-                    <td className="p-2.5 font-medium text-slate-500">{k}</td>
-                    {compareCols.map((p) => <td key={p.slug} className="p-2.5 text-slate-700">{p.specs[k] || '—'}</td>)}
+                    <td className="p-3 font-medium text-slate-500">{k}</td>
+                    {compareCols.map((p) => <td key={p.slug} className="p-3 text-slate-700">{p.specs[k] || '—'}</td>)}
                   </tr>
                 ))}
                 <tr>
-                  <td className="p-2.5 font-medium text-slate-500">Side by side</td>
+                  <td className="p-3 font-medium text-slate-500">Side by side</td>
                   {compareCols.map((p, i) => (
-                    <td key={p.slug} className="p-2.5 text-[11px] font-bold">
+                    <td key={p.slug} className="p-3 text-xs font-bold">
                       {i === 0 ? '—' : <Link href={`/compare/${product.slug}-vs-${p.slug}`} className="text-amber-700 hover:underline">Compare →</Link>}
                     </td>
                   ))}
@@ -437,27 +458,6 @@ export async function ProductView({ slug }: { slug: string }) {
         </section>
       )}
 
-      {/* ================= SPECS + CARE (one card) ================= */}
-      <section id="specs" className="scroll-mt-28 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-        <h2 className="px-4 py-2.5 text-sm font-extrabold text-slate-900">Full specifications</h2>
-        <dl className="grid border-t border-slate-100 text-xs sm:grid-cols-2">
-          {Object.entries(product.specs).map(([k, v], i) => (
-            <div key={k} className={`flex justify-between gap-4 border-b border-slate-100 px-4 py-2 ${i % 2 === 0 ? 'sm:border-r' : ''}`}>
-              <dt className="text-slate-500">{k}</dt>
-              <dd className="text-right font-semibold text-slate-900">{v}</dd>
-            </div>
-          ))}
-        </dl>
-        {product.careTips.length > 0 && (
-          <div className="px-4 py-3">
-            <h3 className="mb-1.5 text-xs font-extrabold uppercase tracking-wide text-slate-600">🧽 Care &amp; maintenance</h3>
-            <ul className="grid gap-x-6 gap-y-1 text-[13px] text-slate-700 md:grid-cols-2">
-              {product.careTips.map((t) => <li key={t} className="flex gap-1.5"><span className="text-slate-400">•</span>{t}</li>)}
-            </ul>
-          </div>
-        )}
-      </section>
-
       <Faqs faqs={faqs} />
       <WhatsAppBox url={s.whatsapp_url} title={s.whatsapp_title} text={s.whatsapp_text} />
 
@@ -465,14 +465,14 @@ export async function ProductView({ slug }: { slug: string }) {
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white px-3 py-2 md:hidden">
         <div className="mx-auto flex max-w-7xl items-center gap-3">
           <div className="min-w-0">
-            <p className="text-base font-black leading-none text-slate-900">{inr(product.currentPrice)}</p>
-            {off > 0 && <p className="text-[10px] font-bold text-emerald-700">{off}% off</p>}
+            <p className="text-lg font-black leading-none text-slate-900">{inr(product.currentPrice)}</p>
+            {off > 0 && <p className="text-xs font-bold text-emerald-700">{off}% off</p>}
           </div>
           <a
             href={product.affiliateUrl}
             target="_blank"
             rel="nofollow sponsored noopener"
-            className="flex-1 rounded-lg bg-amber-400 py-2 text-center text-sm font-extrabold text-slate-950"
+            className="flex-1 rounded-lg bg-amber-400 py-2.5 text-center text-base font-extrabold text-slate-950"
           >
             Buy on Amazon →
           </a>
