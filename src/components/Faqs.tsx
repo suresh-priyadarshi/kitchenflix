@@ -3,17 +3,17 @@ import type { Faq } from '@/lib/types';
 export function Faqs({ faqs, title = 'Frequently asked questions' }: { faqs: Faq[]; title?: string }) {
   if (!faqs.length) return null;
   return (
-    <section id="faq" className="space-y-3">
-      <h2 className="text-xl font-bold text-slate-900">{title}</h2>
-      <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+    <section id="faq" className="scroll-mt-28 space-y-2">
+      <h2 className="text-base font-extrabold text-slate-900">{title}</h2>
+      <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
         {faqs.map((f) => (
-          <details key={f.q} className="group p-4">
-            <summary className="cursor-pointer list-none text-sm font-semibold text-slate-900 marker:hidden">
+          <details key={f.q} className="group px-4 py-2.5">
+            <summary className="cursor-pointer list-none text-[13px] font-semibold text-slate-900 marker:hidden">
               <span className="mr-2 text-amber-600 group-open:hidden">+</span>
               <span className="mr-2 hidden text-amber-600 group-open:inline">−</span>
               {f.q}
             </summary>
-            <p className="mt-2 text-sm text-slate-600">{f.a}</p>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{f.a}</p>
           </details>
         ))}
       </div>
