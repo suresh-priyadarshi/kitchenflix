@@ -255,10 +255,10 @@ export function CategoryListing({ products }: { products: ProductRecord[] }) {
                       <b className="text-slate-900">{p.amazonRating}</b>
                       <span className="text-slate-500">({p.amazonReviewCount.toLocaleString('en-IN')})</span>
                     </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {Object.entries(p.specs).slice(0, 3).map(([k, v]) => (
-                        <span key={k} className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs text-slate-700">
-                          <b>{k}:</b> {v}
+                    <div className="flex flex-nowrap gap-1.5 overflow-hidden">
+                      {Object.values(p.specs).filter(Boolean).slice(0, 3).map((v, idx) => (
+                        <span key={idx} className="min-w-0 max-w-[9rem] truncate rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700">
+                          {v}
                         </span>
                       ))}
                     </div>

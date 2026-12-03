@@ -192,16 +192,6 @@ export async function ProductView({ slug }: { slug: string }) {
 
             {product.bestFor && <p className="text-sm text-slate-700"><b className="text-slate-900">Best for:</b> {product.bestFor}</p>}
 
-            {Object.keys(product.specs).length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                {Object.entries(product.specs).slice(0, 4).map(([k, v]) => (
-                  <span key={k} className="rounded-md border border-slate-200 px-2 py-0.5 text-xs text-slate-600">
-                    <b className="text-slate-800">{k}:</b> {v}
-                  </span>
-                ))}
-              </div>
-            )}
-
             {/* price + buttons */}
             <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3">
               <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
