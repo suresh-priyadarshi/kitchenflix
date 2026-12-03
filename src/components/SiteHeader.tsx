@@ -251,7 +251,7 @@ export function SiteHeader({
                                 className="block rounded-lg border border-slate-200 px-3 py-2.5 transition hover:border-amber-400 hover:bg-amber-50"
                               >
                                 <span className="flex items-center gap-2">
-                                  <CategoryIcon emoji={c.icon} svg={c.iconSvg} size={22} className="text-slate-700" />
+                                  <CategoryIcon emoji={c.icon} svg={c.iconSvg} size={30} className="text-slate-700" />
                                   <span className="min-w-0">
                                     <span className="block text-[13px] font-semibold leading-snug text-slate-900">{c.name}</span>
                                     <span className="text-[11px] text-slate-500">{c.count} items</span>
