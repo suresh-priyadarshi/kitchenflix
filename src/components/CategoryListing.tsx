@@ -262,10 +262,38 @@ export function CategoryListing({ products }: { products: ProductRecord[] }) {
                         </span>
                       ))}
                     </div>
-                    <label className="flex w-fit cursor-pointer items-center gap-2 pt-0.5 text-sm font-medium text-slate-600">
-                      <input type="checkbox" checked={compare.includes(p.slug)} onChange={() => toggleCompare(p.slug)} className="h-4 w-4 accent-amber-500" />
-                      Add to compare
-                    </label>
+                    {(() => {
+                      const on = compare.includes(p.slug);
+                      const full = !on && compare.length >= 4;
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => toggleCompare(p.slug)}
+                          disabled={full}
+                          aria-pressed={on}
+                          title={full ? 'You can compare up to 4 items' : on ? 'Remove from compare' : 'Add to compare'}
+                          className={`mt-0.5 inline-flex w-fit items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${
+                            on
+                              ? 'border-slate-900 bg-slate-900 text-white cursor-pointer'
+                              : full
+                                ? 'border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed'
+                                : 'border-slate-300 bg-white text-slate-700 hover:border-slate-900 hover:bg-slate-50 cursor-pointer'
+                          }`}
+                        >
+                          {on ? (
+                            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M4 10.5l4 4 8-9" />
+                            </svg>
+                          ) : (
+                            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <rect x="2.5" y="4" width="6" height="12" rx="1.5" />
+                              <rect x="11.5" y="4" width="6" height="12" rx="1.5" />
+                            </svg>
+                          )}
+                          {on ? 'Added to compare' : 'Compare'}
+                        </button>
+                      );
+                    })()}
                   </div>
 
                   <div className="col-span-2 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 xl:col-span-1 xl:flex-col xl:items-stretch xl:justify-center xl:border-l xl:border-t-0 xl:pl-4 xl:pt-0">
