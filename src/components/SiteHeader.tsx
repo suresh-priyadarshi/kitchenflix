@@ -150,7 +150,7 @@ export function SiteHeader({
                                     href={`/${c.slug}`}
                                     className="flex items-center justify-between rounded-lg px-2.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-amber-50 hover:text-amber-800"
                                   >
-                                    <span className="flex items-center gap-2.5">
+                                    <span className="flex min-w-0 items-center gap-2.5">
                                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-slate-100 text-slate-700">
                                         <CategoryIcon emoji={c.icon} svg={c.iconSvg} size={18} />
                                       </span>
@@ -206,7 +206,7 @@ export function SiteHeader({
       {drawer && (
         <div className="fixed inset-0 z-[60] md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="kf-fade absolute inset-0 bg-slate-900/55" onClick={() => setDrawer(false)} />
-          <aside className="kf-slide absolute right-0 top-0 flex h-full w-[88%] max-w-sm flex-col bg-white shadow-2xl">
+          <aside className="kf-slide absolute right-0 top-0 flex h-full w-[92%] max-w-sm flex-col bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
               <Logo />
               <button
@@ -221,7 +221,7 @@ export function SiteHeader({
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-4 py-4">
+            <div className="flex-1 overflow-y-auto px-3 py-4">
               <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-slate-400">Shop by category</p>
               <div className="space-y-2">
                 {groups.map((g) => {
@@ -242,20 +242,18 @@ export function SiteHeader({
                         <Chevron open={open} />
                       </button>
                       {open && (
-                        <ul className="grid grid-cols-2 gap-2 p-3">
+                        <ul className="grid grid-cols-2 gap-1.5 p-2">
                           {g.items.map((c) => (
                             <li key={c.slug}>
                               <Link
                                 href={`/${c.slug}`}
                                 onClick={() => setDrawer(false)}
-                                className="block rounded-lg border border-slate-200 px-3 py-2.5 transition hover:border-amber-400 hover:bg-amber-50"
+                                className="flex h-full min-w-0 items-center gap-2 rounded-lg border border-slate-200 px-2 py-2.5 transition hover:border-amber-400 hover:bg-amber-50"
                               >
-                                <span className="flex items-center gap-2">
-                                  <CategoryIcon emoji={c.icon} svg={c.iconSvg} size={30} className="text-slate-700" />
-                                  <span className="min-w-0">
-                                    <span className="block text-[13px] font-semibold leading-snug text-slate-900">{c.name}</span>
-                                    <span className="text-[11px] text-slate-500">{c.count} items</span>
-                                  </span>
+                                <CategoryIcon emoji={c.icon} svg={c.iconSvg} size={28} className="text-slate-700" />
+                                <span className="min-w-0 flex-1">
+                                  <span className="block text-[13px] font-semibold leading-tight text-slate-900 [overflow-wrap:anywhere]">{c.name}</span>
+                                  <span className="mt-0.5 block text-[11px] leading-none text-slate-500">{c.count} items</span>
                                 </span>
                               </Link>
                             </li>
