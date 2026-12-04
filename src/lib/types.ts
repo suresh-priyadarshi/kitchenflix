@@ -74,6 +74,7 @@ export interface PostRecord {
   isPublished: boolean;
   featured: boolean;
   publishedAt: string;
+  updatedAt: string;
   seoTitle: string;
   seoDescription: string;
 }

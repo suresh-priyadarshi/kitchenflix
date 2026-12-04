@@ -5,6 +5,7 @@ import { getAllCategories, getPosts, getProductsByCategory } from '@/lib/data';
 import { fmtDate, inr } from '@/lib/format';
 import { CategoryListing } from '@/components/CategoryListing';
 import { Faqs, faqJsonLd } from '@/components/Faqs';
+import { Breadcrumb } from '@/components/Breadcrumb';
 import { Content } from '@/components/Content';
 
 
@@ -51,10 +52,7 @@ export async function CategoryView({ slug }: { slug: string }) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(category.faqs)) }} />
       )}
 
-      <nav className="flex flex-wrap items-center gap-1 text-xs text-slate-500">
-        <Link href="/" className="hover:text-slate-900">Home</Link> <span>/</span>
-        <span className="text-slate-700">{category.name}</span>
-      </nav>
+      <Breadcrumb items={[{ label: category.name }]} />
 
       {/* header */}
       <header className="rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-amber-50 p-4 md:p-6">

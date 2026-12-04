@@ -30,3 +30,9 @@ export function toDatetimeLocal(iso?: string): string {
   const pad = (x: number) => String(x).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
+
+// Minutes needed to read some HTML / Markdown (about 200 words a minute).
+export function readMinutes(content: string): number {
+  const words = (content || '').replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
+}

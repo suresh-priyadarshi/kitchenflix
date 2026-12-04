@@ -6,6 +6,7 @@ import { getSettings } from '@/lib/settings';
 import { fmtDate, inr, ordinal, pctOff } from '@/lib/format';
 import type { Faq, ProductRecord } from '@/lib/types';
 import { Faqs, faqJsonLd } from '@/components/Faqs';
+import { Breadcrumb } from '@/components/Breadcrumb';
 import { Content } from '@/components/Content';
 import { ProductGallery } from '@/components/ProductGallery';
 import { WhatsAppBox } from '@/components/WhatsAppBox';
@@ -155,11 +156,7 @@ export async function ProductView({ slug }: { slug: string }) {
     <div className="space-y-4 pb-16 md:pb-0">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <nav className="flex flex-wrap items-center gap-1 text-xs text-slate-500">
-        <Link href="/" className="hover:text-slate-900">Home</Link> <span>/</span>
-        <Link href={`/${product.categorySlug}`} className="hover:text-slate-900">{product.categoryName}</Link> <span>/</span>
-        <span className="max-w-[55vw] truncate text-slate-700">{product.title}</span>
-      </nav>
+      <Breadcrumb items={[{ label: product.categoryName, href: `/${product.categorySlug}` }, { label: product.title }]} />
 
       {/* ================= HERO ================= */}
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">

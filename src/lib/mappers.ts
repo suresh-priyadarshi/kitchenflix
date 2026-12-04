@@ -166,6 +166,7 @@ export function postFromRow(r: PostRow): PostRecord {
     isPublished: Boolean(r.isPublished),
     featured: Boolean(r.featured),
     publishedAt: iso(r.publishedAt),
+    updatedAt: iso(r.updatedAt),
     seoTitle: r.seoTitle || '',
     seoDescription: r.seoDescription || '',
   };
