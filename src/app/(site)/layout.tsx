@@ -1,11 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Script from 'next/script';
+import { Source_Serif_4 } from 'next/font/google';
 import { getAllProducts, getCategoriesWithStats, getPages, groupCategories } from '@/lib/data';
 import { getSettings, parseLinkLines } from '@/lib/settings';
 import { SiteHeader } from '@/components/SiteHeader';
 import { categoryIcon } from '@/lib/category-icon';
 import '../globals.css';
+
+// Georgia-style serif for the whole site. Source Serif 4 is used because it looks the same on every phone
+// and has normal (lining) numbers, which keeps prices like ₹7,090 easy to read. Georgia is the fallback.
+const serif = Source_Serif_4({ subsets: ['latin'], display: 'swap', variable: '--font-source-serif' });
 
 export const dynamic = 'force-dynamic';
 
@@ -48,8 +53,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const gaOk = /^G-[A-Z0-9]+$/i.test(s.ga_id);
 
   return (
-    <html lang="en">
-      <body className="bg-slate-50 text-slate-900 antialiased">
+    <html lang="en" className={serif.variable}>
+      <body className="bg-slate-50 font-sans text-slate-900 antialiased">
         {gaOk && (
           <>
             <Script src={`https://www.googletagmanager.com/gtag/js?id=${s.ga_id}`} strategy="afterInteractive" />
