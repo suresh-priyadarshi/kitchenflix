@@ -6,8 +6,7 @@ import { fmtDate, inr } from '@/lib/format';
 import { CategoryListing } from '@/components/CategoryListing';
 import { Faqs, faqJsonLd } from '@/components/Faqs';
 import { Prose } from '@/components/Prose';
-import { CategoryIcon } from '@/components/CategoryIcon';
-import { categoryIcon } from '@/lib/category-icon';
+
 
 const BUDGET_STEPS = [1000, 2000, 3000, 5000, 7500, 10000, 15000, 20000, 30000, 50000, 75000, 100000];
 
@@ -58,10 +57,7 @@ export async function CategoryView({ slug }: { slug: string }) {
       </nav>
 
       {/* header */}
-      <header className="flex items-start gap-4 rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-amber-50 p-4 md:p-6">
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-amber-100 text-slate-800 md:h-16 md:w-16">
-          <CategoryIcon emoji={categoryIcon(category)} svg={category.iconSvg} size={34} />
-        </span>
+      <header className="rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-amber-50 p-4 md:p-6">
         <div className="min-w-0">
           <h1 className="text-2xl font-extrabold leading-tight text-slate-900 md:text-3xl">
             Best {category.name} in India ({year})
@@ -79,9 +75,9 @@ export async function CategoryView({ slug }: { slug: string }) {
 
       {/* top picks */}
       {picks.length > 0 && (
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="kf-noscroll -mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-1 sm:-mx-4 sm:px-4 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0">
           {picks.slice(0, 3).map((p) => (
-            <Link key={p.slug} href={`/${p.categorySlug}/${p.slug}`} className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50/70 p-3 transition hover:border-amber-400">
+            <Link key={p.slug} href={`/${p.categorySlug}/${p.slug}`} className="flex w-[80%] shrink-0 snap-start gap-3 rounded-xl border border-amber-200 bg-amber-50/70 p-3 transition hover:border-amber-400 sm:w-[55%] md:w-auto md:shrink">
               <span className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-lg border border-amber-100 bg-white">
                 {p.images[0] ? (
                   // eslint-disable-next-line @next/next/no-img-element
