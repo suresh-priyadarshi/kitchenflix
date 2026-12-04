@@ -5,6 +5,7 @@ import { renderMarkdown } from '@/lib/markdown';
 import { isHtmlContent } from '@/lib/html';
 import { uploadImage } from '@/lib/upload-client';
 import { MediaPicker } from './MediaPicker';
+import { ImageDetailsDialog } from './ImageDetailsDialog';
 import type { MediaItem } from '@/lib/types';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -65,6 +66,7 @@ export function RichTextEditor({
   const [newTab, setNewTab] = useState(false);
   const [sponsored, setSponsored] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [queue, setQueue] = useState<MediaItem[]>([]);
   const [img, setImg] = useState<{ el: HTMLImageElement; alt: string; title: string; align: string; width: string } | null>(null);
 
   useEffect(() => {
@@ -209,10 +211,9 @@ export function RichTextEditor({
     setBusy(true);
     setError('');
     try {
-      for (const f of files) {
-        const item = await uploadImage(f);
-        insertMedia([item]);
-      }
+      const added: MediaItem[] = [];
+      for (const f of files) added.push(await uploadImage(f));
+      setQueue(added); // each one opens the "Image details" popup (rename / alt text) before it is inserted
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -360,6 +361,19 @@ export function RichTextEditor({
           <button type="button" onClick={applyLink} className="rounded bg-slate-900 px-3 py-1.5 font-bold text-white cursor-pointer">Apply</button>
           <button type="button" onClick={() => setLinkOpen(false)} className="font-semibold text-slate-600 cursor-pointer">Cancel</button>
         </div>
+      )}
+
+      {queue[0] && (
+        <ImageDetailsDialog
+          key={queue[0].id}
+          item={queue[0]}
+          confirmLabel="Save & insert"
+          onCancel={() => setQueue([])}
+          onDone={(m) => {
+            insertMedia([m]);
+            setQueue((q) => q.slice(1));
+          }}
+        />
       )}
 
       <MediaPicker

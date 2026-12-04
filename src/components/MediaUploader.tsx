@@ -16,7 +16,9 @@ export function MediaUploader() {
     setBusy(true);
     setError('');
     try {
-      for (const f of files) await uploadImage(f);
+      let lastId = 0;
+      for (const f of files) lastId = (await uploadImage(f)).id;
+      router.push(`/admin/media?edit=${lastId}`);
       router.refresh();
     } catch (err) {
       setError((err as Error).message);

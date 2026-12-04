@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MediaItem } from '@/lib/types';
 import { uploadImage } from '@/lib/upload-client';
+import { ImageDetailsDialog } from './ImageDetailsDialog';
 
 // Modal media library: search existing images, upload new ones, pick one or many.
 export function MediaPicker({
@@ -23,6 +24,8 @@ export function MediaPicker({
   const [selected, setSelected] = useState<MediaItem[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [queue, setQueue] = useState<MediaItem[]>([]);
+  const [editing, setEditing] = useState<MediaItem | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function load(query: string) {
@@ -66,6 +69,7 @@ export function MediaPicker({
       for (const f of files) added.push(await uploadImage(f));
       await load(q);
       setSelected((cur) => (multiple ? [...cur, ...added] : [added[added.length - 1]]));
+      setQueue(added); // ask for rename / alt text for each new upload
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -74,9 +78,31 @@ export function MediaPicker({
   }
 
   const last = selected[selected.length - 1];
+  const dialogItem = queue[0] ?? editing;
+
+  const applyUpdate = (m: MediaItem) => {
+    setItems((cur) => cur.map((x) => (x.id === m.id ? m : x)));
+    setSelected((cur) => cur.map((x) => (x.id === m.id ? m : x)));
+  };
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 p-3" onClick={onClose}>
+      {dialogItem && (
+        <ImageDetailsDialog
+          key={dialogItem.id}
+          item={dialogItem}
+          confirmLabel="Save details"
+          onCancel={() => {
+            setQueue([]);
+            setEditing(null);
+          }}
+          onDone={(m) => {
+            applyUpdate(m);
+            if (queue[0]) setQueue((qq) => qq.slice(1));
+            else setEditing(null);
+          }}
+        />
+      )}
       <div className="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 p-4">
           <h2 className="text-base font-extrabold text-slate-900">Media library</h2>
@@ -132,6 +158,15 @@ export function MediaPicker({
               <p>{multiple ? 'Click images to select (several allowed). Double-click picks one at once.' : 'Click an image to select it. Double-click to use it directly.'}</p>
             )}
           </div>
+          <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={!last}
+            onClick={() => last && setEditing(last)}
+            className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 disabled:opacity-40 cursor-pointer"
+          >
+            ✎ Edit name / alt
+          </button>
           <button
             type="button"
             disabled={selected.length === 0}
@@ -140,6 +175,7 @@ export function MediaPicker({
           >
             Use {selected.length > 1 ? `${selected.length} images` : 'selected image'}
           </button>
+          </div>
         </div>
       </div>
     </div>

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { uploadImage } from '@/lib/upload-client';
 import { MediaPicker } from './MediaPicker';
+import { ImageDetailsDialog } from './ImageDetailsDialog';
 import type { MediaItem } from '@/lib/types';
 
 export function ImageField({
@@ -20,6 +21,7 @@ export function ImageField({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [queue, setQueue] = useState<MediaItem[]>([]);
 
   const urls = value.split('\n').map((s) => s.trim()).filter(Boolean);
 
@@ -30,9 +32,9 @@ export function ImageField({
     setBusy(true);
     setError('');
     try {
-      const added: string[] = [];
-      for (const f of files) added.push((await uploadImage(f)).url);
-      setValue((prev) => (multiple ? [...prev.split('\n').filter((s) => s.trim()), ...added].join('\n') : added[0]));
+      const added: MediaItem[] = [];
+      for (const f of files) added.push(await uploadImage(f));
+      setQueue(added); // each one opens the "Image details" popup (rename / alt text)
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -48,6 +50,17 @@ export function ImageField({
 
   return (
     <div className="mt-1 space-y-2">
+      {queue[0] && (
+        <ImageDetailsDialog
+          key={queue[0].id}
+          item={queue[0]}
+          onCancel={() => setQueue([])}
+          onDone={(m) => {
+            setValue((prev) => (multiple ? [...prev.split('\n').filter((s) => s.trim()), m.url].join('\n') : m.url));
+            setQueue((q) => q.slice(1));
+          }}
+        />
+      )}
       <MediaPicker open={pickerOpen} multiple={multiple} onClose={() => setPickerOpen(false)} onPick={onPick} />
       <textarea
         name={name}
