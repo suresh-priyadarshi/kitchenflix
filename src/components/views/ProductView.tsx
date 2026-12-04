@@ -6,7 +6,7 @@ import { getSettings } from '@/lib/settings';
 import { fmtDate, inr, ordinal, pctOff } from '@/lib/format';
 import type { Faq, ProductRecord } from '@/lib/types';
 import { Faqs, faqJsonLd } from '@/components/Faqs';
-import { Prose } from '@/components/Prose';
+import { Content } from '@/components/Content';
 import { ProductGallery } from '@/components/ProductGallery';
 import { WhatsAppBox } from '@/components/WhatsAppBox';
 import { WhatsAppIcon } from '@/components/WhatsAppIcon';
@@ -352,7 +352,7 @@ export async function ProductView({ slug }: { slug: string }) {
           {product.details && (
             <div className="p-4">
               <h3 className="mb-2 text-sm font-extrabold tracking-wide text-slate-600">In detail</h3>
-              <Prose markdown={product.details} className="text-sm" />
+              <Content markdown={product.details} className="text-sm" />
             </div>
           )}
 

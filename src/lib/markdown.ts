@@ -128,18 +128,27 @@ export function renderMarkdown(src: string): string {
 }
 
 // Splits content on product-card markers so the page can render a live product card there.
-// Works for Markdown (a line with only [[product:slug]]) and for editor HTML (<p>[[product:slug]]</p>).
+// Works for editor HTML (<p>[[product:slug]]</p>, even when the whole post is one line) and for
+// Markdown (a line with only [[product:slug]]).
 export type ContentPart = { type: 'md'; text: string } | { type: 'product'; slug: string };
+
+const INLINE_OPEN = '(?:<(?:strong|em|b|i|u|span)[^>]*>\\s*)*';
+const INLINE_CLOSE = '(?:\\s*</(?:strong|em|b|i|u|span)>)*';
+const EMBED_RE = new RegExp(
+  '<(?:p|div)[^>]*>\\s*' + INLINE_OPEN + '\\[\\[product:([a-z0-9-]+)\\]\\]' + INLINE_CLOSE + '(?:\\s*<br\\s*/?>)*\\s*</(?:p|div)>' +
+    '|^[ \\t]*\\[\\[product:([a-z0-9-]+)\\]\\][ \\t]*$',
+  'gim'
+);
 
 export function splitProductEmbeds(src: string): ContentPart[] {
   const parts: ContentPart[] = [];
-  const re = /^[ \t]*(?:<p[^>]*>\s*)?\[\[product:([a-z0-9-]+)\]\](?:\s*<\/p>)?[ \t]*$/gim;
+  const text = src || '';
+  const re = new RegExp(EMBED_RE.source, EMBED_RE.flags);
   let last = 0;
   let m: RegExpExecArray | null;
-  const text = src || '';
   while ((m = re.exec(text))) {
     if (m.index > last) parts.push({ type: 'md', text: text.slice(last, m.index) });
-    parts.push({ type: 'product', slug: m[1].toLowerCase() });
+    parts.push({ type: 'product', slug: (m[1] || m[2]).toLowerCase() });
     last = m.index + m[0].length;
   }
   if (last < text.length) parts.push({ type: 'md', text: text.slice(last) });

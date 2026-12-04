@@ -5,7 +5,7 @@ import { getAllCategories, getPosts, getProductsByCategory } from '@/lib/data';
 import { fmtDate, inr } from '@/lib/format';
 import { CategoryListing } from '@/components/CategoryListing';
 import { Faqs, faqJsonLd } from '@/components/Faqs';
-import { Prose } from '@/components/Prose';
+import { Content } from '@/components/Content';
 
 
 const BUDGET_STEPS = [1000, 2000, 3000, 5000, 7500, 10000, 15000, 20000, 30000, 50000, 75000, 100000];
@@ -100,7 +100,7 @@ export async function CategoryView({ slug }: { slug: string }) {
 
       {category.intro && (
         <div className="rounded-2xl border border-slate-200 bg-white p-4 md:p-5">
-          <Prose markdown={category.intro} className="max-w-3xl text-[15px]" />
+          <Content markdown={category.intro} className="max-w-3xl text-[15px]" />
         </div>
       )}
 

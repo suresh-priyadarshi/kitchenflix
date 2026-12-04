@@ -1,12 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getAllCategories, getAllProducts, getPostBySlug, getPosts } from '@/lib/data';
+import { getAllCategories, getPostBySlug, getPosts } from '@/lib/data';
 import { getSettings } from '@/lib/settings';
 import { fmtDate } from '@/lib/format';
-import { splitProductEmbeds } from '@/lib/markdown';
-import { Prose } from '@/components/Prose';
-import { ProductMiniCard } from '@/components/ProductMiniCard';
+import { Content } from '@/components/Content';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,16 +22,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function BlogPost({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [post, products, cats, recent, s] = await Promise.all([
+  const [post, cats, recent, s] = await Promise.all([
     getPostBySlug(slug),
-    getAllProducts(),
     getAllCategories(),
     getPosts({ limit: 5 }),
     getSettings(),
   ]);
   if (!post) notFound();
 
-  const parts = splitProductEmbeds(post.content);
   const cat = cats.find((c) => c.slug === post.categorySlug);
   const more = recent.filter((p) => p.slug !== post.slug).slice(0, 4);
 
@@ -65,13 +61,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
       )}
       {post.excerpt && <p className="text-lg text-slate-600">{post.excerpt}</p>}
 
-      <div>
-        {parts.map((part, i) => {
-          if (part.type === 'md') return <Prose key={i} markdown={part.text} />;
-          const p = products.find((x) => x.slug === part.slug);
-          return p ? <ProductMiniCard key={i} p={p} /> : null;
-        })}
-      </div>
+      <Content markdown={post.content} />
 
       {cat && (
         <Link href={`/${cat.slug}`} className="block rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900 hover:border-amber-400">
