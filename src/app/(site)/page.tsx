@@ -79,9 +79,9 @@ export default async function HomePage() {
                   {c.pick && (
                     <div className="mt-3 flex flex-1 flex-col justify-end">
                       <div className="rounded-lg border border-slate-100 bg-slate-50 p-2">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[10px] font-bold uppercase tracking-wide text-emerald-700">Our pick · {c.pick.score.totalScore}</span>
-                          <span className="text-xs font-extrabold text-slate-900 md:text-sm">{inr(c.pick.currentPrice)}</span>
+                        <div className="flex items-center justify-between gap-1.5 whitespace-nowrap">
+                          <span className="min-w-0 truncate text-[11px] font-extrabold text-emerald-700">Our pick · {c.pick.score.totalScore}</span>
+                          <span className="shrink-0 text-xs font-extrabold text-slate-900 md:text-sm">{inr(c.pick.currentPrice)}</span>
                         </div>
                         <Link href={`/${c.pick.categorySlug}/${c.pick.slug}`} title={c.pick.title} className="mt-1 block truncate text-xs font-semibold text-slate-900 hover:underline">
                           {c.pick.title}
