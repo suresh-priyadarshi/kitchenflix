@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Site font: Georgia-style serif (see src/app/(site)/layout.tsx). The admin panel keeps a plain sans font. */
+@theme inline {
+  --font-sans: var(--font-source-serif), Georgia, "Times New Roman", serif;
+}
+
 /* Styling for Markdown content (blog posts, pages, category intros) */
 .kf-prose { color: #334155; line-height: 1.75; font-size: 1rem; }
 .kf-prose > * + * { margin-top: 1rem; }
