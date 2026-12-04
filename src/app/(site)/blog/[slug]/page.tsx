@@ -41,6 +41,12 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
   const updated = fmtDate(post.updatedAt);
   const showUpdated = Boolean(post.updatedAt) && updated !== published && new Date(post.updatedAt) > new Date(post.publishedAt);
 
+  // same year as the publish date → "10 Dec" is enough, keeps the second line short on phones
+  const sameYear = new Date(post.updatedAt).getFullYear() === new Date(post.publishedAt).getFullYear();
+  const updatedShort = sameYear
+    ? new Date(post.updatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+    : updated;
+
   const crumbs: Crumb[] = [{ label: 'Guides', href: '/blog' }, ...(cat ? [{ label: cat.name, href: `/blog?cat=${cat.slug}` }] : []), { label: post.title }];
 
   const url = `${s.site_url.replace(/\/$/, '')}/blog/${post.slug}`;
@@ -71,21 +77,23 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
         <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 md:text-5xl">{post.title}</h1>
         {post.excerpt && <p className="text-lg leading-relaxed text-slate-600">{post.excerpt}</p>}
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-y border-slate-200 py-3">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-3 border-y border-slate-200 py-3">
+          <div className="flex min-w-0 items-center gap-3">
             <AuthorAvatar name={s.author_name} photo={s.author_photo} size={40} />
-            <div className="text-sm leading-snug">
-              <p className="font-extrabold text-slate-900">{s.author_name}</p>
-              <p className="flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
-                <span>Published {published}</span>
+            <div className="min-w-0 leading-snug">
+              <p className="truncate text-sm">
+                <b className="font-extrabold text-slate-900">{s.author_name}</b>
+                <span className="text-slate-300"> · </span>
+                <span className="text-xs text-slate-500">{minutes} min read</span>
+              </p>
+              <p className="truncate text-xs text-slate-500">
+                Published {published}
                 {showUpdated && (
                   <>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-semibold text-emerald-700">Updated {updated}</span>
+                    <span className="text-slate-300"> · </span>
+                    <span className="font-semibold text-emerald-700">Updated {updatedShort}</span>
                   </>
                 )}
-                <span aria-hidden="true">·</span>
-                <span>{minutes} min read</span>
               </p>
             </div>
           </div>
@@ -93,9 +101,11 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
             href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`${post.title}\n${url}`)}`}
             target="_blank"
             rel="noopener"
-            className="flex items-center gap-1.5 rounded-lg bg-[#25D366] px-3.5 py-2 text-sm font-bold text-white hover:bg-[#1ebe5b]"
+            aria-label="Share on WhatsApp"
+            className="flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#25D366] text-sm font-bold text-white hover:bg-[#1ebe5b] sm:w-auto sm:rounded-lg sm:px-3.5"
           >
-            <WhatsAppIcon size={16} /> Share
+            <WhatsAppIcon size={18} />
+            <span className="hidden sm:inline">Share</span>
           </a>
         </div>
       </header>
