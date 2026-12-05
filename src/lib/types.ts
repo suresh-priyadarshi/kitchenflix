@@ -1,6 +1,6 @@
-import type { IndianKitchenScore } from '@/db/schema';
+import type { ProductScore } from './scoring';
 
-export type { IndianKitchenScore };
+export type { ProductScore };
 
 export interface Faq {
   q: string;
@@ -28,7 +28,7 @@ export interface ProductRecord {
   flipkartPrice: number | null;
   flipkartUrl: string;
   specs: Record<string, string>;
-  score: IndianKitchenScore;
+  score: ProductScore;
   pros: string[];
   cons: string[];
   verdict: string;

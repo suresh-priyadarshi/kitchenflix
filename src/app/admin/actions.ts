@@ -8,7 +8,7 @@ import type { ResultSetHeader } from 'mysql2/promise';
 import { db } from '@/db';
 import { categories, pages, posts, priceHistory, products, settings } from '@/db/schema';
 import { COOKIE_NAME, adminConfigured, assertAdmin, checkPassword, makeToken } from '@/lib/auth';
-import { calculateIndianKitchenScore } from '@/lib/scoring';
+import { calculateScore } from '@/lib/scoring';
 import { INITIAL_CATEGORIES, INITIAL_PRODUCTS } from '@/lib/seed-data';
 import { DEFAULT_PAGES } from '@/lib/default-pages';
 import { ensureSchema } from '@/lib/schema-sql';
@@ -148,12 +148,12 @@ export async function saveProductAction(fd: FormData) {
   const categoryName =
     cat[0]?.name || INITIAL_CATEGORIES.find((c) => c.slug === categorySlug)?.name || categorySlug;
 
-  const score = calculateIndianKitchenScore({
-    indianCookingFit: num(fd, 'indianCookingFit', 85),
-    spaceFit: num(fd, 'spaceFit', 85),
-    powerVoltage: num(fd, 'powerVoltage', 85),
-    serviceWarranty: num(fd, 'serviceWarranty', 85),
-    valueForMoney: num(fd, 'valueForMoney', 85),
+  const score = calculateScore({
+    performance: num(fd, 'performance', 85),
+    build: num(fd, 'build', 85),
+    features: num(fd, 'features', 85),
+    service: num(fd, 'service', 85),
+    value: num(fd, 'value', 85),
   });
 
   let old: typeof products.$inferSelect | undefined;

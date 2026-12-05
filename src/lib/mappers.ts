@@ -7,6 +7,7 @@ import type {
   ProductRecord,
 } from './types';
 import type { SeedProduct } from './seed-data';
+import { normalizeScore } from './scoring';
 
 type ProductRow = typeof products.$inferSelect;
 type CategoryRow = typeof categories.$inferSelect;
@@ -27,15 +28,6 @@ export function parseJson<T>(v: unknown, fallback: T): T {
 
 const iso = (d: unknown): string =>
   d instanceof Date ? d.toISOString() : d ? String(d) : '';
-
-const EMPTY_SCORE = {
-  indianCookingFit: 0,
-  spaceFit: 0,
-  powerVoltage: 0,
-  serviceWarranty: 0,
-  valueForMoney: 0,
-  totalScore: 0,
-};
 
 export function productFromRow(r: ProductRow): ProductRecord {
   return {
@@ -59,7 +51,7 @@ export function productFromRow(r: ProductRow): ProductRecord {
     flipkartPrice: r.flipkartPrice === null || r.flipkartPrice === undefined ? null : Number(r.flipkartPrice),
     flipkartUrl: r.flipkartUrl || '',
     specs: parseJson(r.specs, {}),
-    score: parseJson(r.score, EMPTY_SCORE),
+    score: normalizeScore(parseJson<unknown>(r.score, null)),
     pros: parseJson(r.pros, []),
     cons: parseJson(r.cons, []),
     verdict: r.verdict || '',
@@ -191,7 +183,7 @@ export function blankProduct(): ProductRecord {
     isEditorPick: false, badge: '', isPublished: true, amazonRating: '4.3', amazonReviewCount: 100,
     currentPrice: 0, previousPrice: 0, mrp: 0, lowestInDays: 0, affiliateUrl: '',
     flipkartPrice: null, flipkartUrl: '', specs: {},
-    score: { indianCookingFit: 90, spaceFit: 88, powerVoltage: 88, serviceWarranty: 90, valueForMoney: 90, totalScore: 0 },
+    score: { performance: 90, build: 88, features: 88, service: 90, value: 90, totalScore: 0 },
     pros: [], cons: [], verdict: '', bestFor: '', goodFit: [], skipIf: [], careTips: [], faqs: [],
     images: [], details: '', warranty: '',
   };

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
+import { SCORE_NAME } from '@/lib/scoring';
 import Fuse from 'fuse.js';
 import Link from 'next/link';
 import { Search, X, ArrowUpRight } from 'lucide-react';
@@ -98,7 +99,7 @@ export function SearchModal({ products }: { products: ProductRecord[] }) {
                       <span className="text-xs font-medium text-amber-700">{item.categoryName}</span>
                       <p className="text-sm font-semibold text-slate-900">{item.title}</p>
                       <p className="text-xs text-slate-500">
-                        Indian Kitchen Score: <strong className="text-emerald-700">{item.score.totalScore}/100</strong> · ★ {item.amazonRating}
+                        {SCORE_NAME}: <strong className="text-emerald-700">{item.score.totalScore}/100</strong> · ★ {item.amazonRating}
                       </p>
                     </div>
                     <div className="text-right">

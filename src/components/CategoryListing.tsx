@@ -4,12 +4,13 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { ProductRecord } from '@/lib/types';
 import { inr, pctOff } from '@/lib/format';
+import { SCORE_NAME } from '@/lib/scoring';
 
 type Sort = 'recommended' | 'price-asc' | 'price-desc' | 'rating' | 'score' | 'discount';
 
 const SORTS: { value: Sort; label: string }[] = [
   { value: 'recommended', label: 'Recommended' },
-  { value: 'score', label: 'Indian Kitchen Score' },
+  { value: 'score', label: SCORE_NAME },
   { value: 'price-asc', label: 'Price: low to high' },
   { value: 'price-desc', label: 'Price: high to low' },
   { value: 'rating', label: 'Highest rated' },

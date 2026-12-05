@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
+import { SCORE_FACTORS, SCORE_NAME } from '@/lib/scoring';
 import type { ProductRecord } from '@/lib/data';
 
 export function CompareClient({ products }: { products: ProductRecord[] }) {
@@ -70,7 +71,7 @@ export function CompareClient({ products }: { products: ProductRecord[] }) {
               ))}
             </tr>
             <tr>
-              <td className="p-4 font-medium text-slate-600">Indian Kitchen Score™</td>
+              <td className="p-4 font-medium text-slate-600">{SCORE_NAME}</td>
               {activeProducts.map((p) => (
                 <td key={p.slug} className="p-4">
                   <span className="rounded-md bg-emerald-50 px-2.5 py-1 font-bold text-emerald-700">
@@ -79,18 +80,14 @@ export function CompareClient({ products }: { products: ProductRecord[] }) {
                 </td>
               ))}
             </tr>
-            <tr>
-              <td className="p-4 font-medium text-slate-600">Indian Cooking Fit (35%)</td>
-              {activeProducts.map((p) => (
-                <td key={p.slug} className="p-4 text-slate-800">{p.score.indianCookingFit}/100</td>
-              ))}
-            </tr>
-            <tr>
-              <td className="p-4 font-medium text-slate-600">Service & Warranty (15%)</td>
-              {activeProducts.map((p) => (
-                <td key={p.slug} className="p-4 text-slate-800">{p.score.serviceWarranty}/100</td>
-              ))}
-            </tr>
+            {SCORE_FACTORS.map((f) => (
+              <tr key={f.key}>
+                <td className="p-4 font-medium text-slate-600">{f.label} ({f.weight}%)</td>
+                {activeProducts.map((p) => (
+                  <td key={p.slug} className="p-4 text-slate-800">{p.score[f.key]}/100</td>
+                ))}
+              </tr>
+            ))}
             <tr>
               <td className="p-4 font-medium text-slate-600">Amazon Rating</td>
               {activeProducts.map((p) => (

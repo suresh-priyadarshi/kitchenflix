@@ -2,19 +2,19 @@
 export const DEFAULT_PAGES = [
   {
     slug: 'methodology',
-    title: 'How we score: the Indian Kitchen Score™',
+    title: 'How we score: the KitchenFlix Score',
     sortOrder: 1,
     seoDescription:
       'How KitchenFlix picks and scores home and kitchen appliances for Indian homes.',
-    content: `Every product on KitchenFlix gets an **Indian Kitchen Score™** out of 100. It is a research-based judgment built from maker specs, Amazon buyer ratings and warranty terms. It is not a lab test.
+    content: `Every product on KitchenFlix gets a **KitchenFlix Score** out of 100. It is a research-based judgment built from maker specs, Amazon buyer ratings and warranty terms. It is not a lab test.
 
-## The five factors
+## The five parameters
 
-- **Indian cooking or home fit (35%)**: kadhais, wet grinding, tadka smoke, hard water, Indian power cuts.
-- **Space (20%)**: whether the size suits Indian kitchens and family sizes.
-- **Power (20%)**: wattage and capacity for the job, and how it copes with Indian voltage.
-- **Service (15%)**: the brand's service network and warranty in India.
-- **Value (10%)**: what you get for the price against direct rivals.
+- **Performance (35%)**: how well it does its main job: power, speed and results.
+- **Build quality (20%)**: body and motor quality, materials, and how long it should last.
+- **Features & ease of use (15%)**: useful features, controls, safety and easy cleaning.
+- **Service & warranty (15%)**: service network across India and the warranty terms.
+- **Value for money (15%)**: what you get for the price against similar models.
 
 ## What we list
 

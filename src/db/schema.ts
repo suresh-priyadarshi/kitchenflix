@@ -9,15 +9,6 @@ import {
   timestamp,
 } from 'drizzle-orm/mysql-core';
 
-export interface IndianKitchenScore {
-  indianCookingFit: number; // 35%
-  spaceFit: number; // 20%
-  powerVoltage: number; // 20%
-  serviceWarranty: number; // 15%
-  valueForMoney: number; // 10%
-  totalScore: number; // weighted total out of 100
-}
-
 // NOTE: every JSON-ish column is stored as TEXT/LONGTEXT and parsed by src/lib/mappers.ts.
 // That works the same on MySQL and MariaDB (Hostinger can use either).
 

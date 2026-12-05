@@ -13,25 +13,20 @@ import { WhatsAppBox } from '@/components/WhatsAppBox';
 import { WhatsAppIcon } from '@/components/WhatsAppIcon';
 import { ScoreRing } from '@/components/ScoreRing';
 import { scoreStyle } from '@/lib/score-style';
+import { SCORE_FACTORS, SCORE_NAME } from '@/lib/scoring';
 
 export async function productMetadata(slug: string): Promise<Metadata> {
   const p = await getProductBySlug(slug);
   if (!p) return {};
   return {
     title: `${p.title} Review — ${p.score.totalScore}/100`,
-    description: `${p.title}: Indian Kitchen Score ${p.score.totalScore}/100. Price ${inr(p.currentPrice)}. ${p.verdict}`.slice(0, 300),
+    description: `${p.title}: ${SCORE_NAME} ${p.score.totalScore}/100. Price ${inr(p.currentPrice)}. ${p.verdict}`.slice(0, 300),
     alternates: { canonical: `/${p.categorySlug}/${p.slug}` },
     openGraph: p.images[0] ? { images: [p.images[0]] } : undefined,
   };
 }
 
-const FACTORS: { label: string; key: keyof ProductRecord['score']; weight: number; desc: string }[] = [
-  { label: 'Indian cooking / home fit', key: 'indianCookingFit', weight: 35, desc: 'How well it suits Indian food and home conditions.' },
-  { label: 'Space efficiency', key: 'spaceFit', weight: 20, desc: 'Size and footprint for an Indian kitchen or home.' },
-  { label: 'Power performance', key: 'powerVoltage', weight: 20, desc: 'Power and capacity for the job, and Indian voltage.' },
-  { label: 'After-sales service', key: 'serviceWarranty', weight: 15, desc: 'Service network and warranty in India.' },
-  { label: 'Value for money', key: 'valueForMoney', weight: 10, desc: 'What you get for the price against rivals.' },
-];
+const FACTORS = SCORE_FACTORS;
 
 const Stars = ({ rating }: { rating: number }) => {
   const pct = Math.max(0, Math.min(100, (rating / 5) * 100));
@@ -94,11 +89,11 @@ export async function ProductView({ slug }: { slug: string }) {
     },
     {
       q: `How good is ${product.brand} after-sales service in India?`,
-      a: `${product.brand} scores ${product.score.serviceWarranty}/100 for After-Sales Service in our Indian Kitchen Score™: our judgment of how established its service network and warranty are in India.${product.warranty ? ` Warranty on this model: ${product.warranty}.` : ''}`,
+      a: `${product.brand} scores ${product.score.service}/100 for Service & warranty in our ${SCORE_NAME}: our judgment of how established its service network and warranty are in India.${product.warranty ? ` Warranty on this model: ${product.warranty}.` : ''}`,
     },
     {
-      q: `How well does the ${product.title} suit Indian homes?`,
-      a: `It scores ${product.score.indianCookingFit}/100 on the Indian cooking / home fit factor of our Indian Kitchen Score™. This is our research-based judgment, not a lab test.`,
+      q: `How well does the ${product.title} perform?`,
+      a: `It scores ${product.score.performance}/100 for Performance in our ${SCORE_NAME}. This is our research-based judgment, not a lab test.`,
     },
   ];
   const faqs = [...product.faqs, ...autoFaqs];
@@ -151,6 +146,46 @@ export async function ProductView({ slug }: { slug: string }) {
     rating: Math.max(...compareCols.map((p) => parseFloat(p.amazonRating) || 0)),
   };
   const bestCell = 'bg-emerald-50 font-bold text-emerald-800';
+
+  const scoreChip = (
+    <span className={`inline-block rounded-full ${st.soft} px-3 py-0.5 text-xs font-extrabold ${st.text}`}>{st.label}</span>
+  );
+  const scoreStats = (
+    <div className="space-y-1 text-sm text-slate-500">
+      <p className="hidden md:block"><b className="text-slate-900">{ordinal(rank)}</b> of {ranked.length} in {product.categoryName}</p>
+      <p>
+        Category avg <b className="text-slate-900">{avgTotal}</b>{' '}
+        <span className={total >= avgTotal ? 'text-emerald-600' : 'text-rose-600'}>({total >= avgTotal ? '+' : ''}{total - avgTotal})</span>
+      </p>
+      {beats !== null && <p>Beats <b className="text-slate-900">{beats}%</b> of rivals</p>}
+    </div>
+  );
+  const scoreBars = (
+    <div className="space-y-3">
+      {FACTORS.map((f) => {
+        const v = product.score[f.key];
+        const fs = scoreStyle(v);
+        const avg = avgOf((p) => p.score[f.key]);
+        return (
+          <div key={f.key} title={f.desc}>
+            <div className="flex items-center justify-between gap-2 text-sm">
+              <p className="font-bold text-slate-800">
+                {f.label} <span className="ml-1 text-xs font-medium text-slate-400">{f.weight}%</span>
+              </p>
+              <p className={`font-black ${fs.text}`}>{v}</p>
+            </div>
+            <div className="relative mt-1.5 h-2.5 rounded-full bg-slate-100">
+              <div className={`h-2.5 rounded-full ${fs.bar}`} style={{ width: `${Math.min(100, v)}%` }} />
+              {ranked.length > 1 && (
+                <span title={`Category average ${avg}`} className="absolute top-1/2 h-3.5 w-0.5 -translate-y-1/2 rounded bg-slate-700/70" style={{ left: `${Math.min(99, avg)}%` }} />
+              )}
+            </div>
+          </div>
+        );
+      })}
+      <p className="text-xs text-slate-400">% = weight in the score. The dark tick marks the category average. A research-based judgment, not a lab test.</p>
+    </div>
+  );
 
   return (
     <div className="space-y-4 pb-16 md:pb-0">
@@ -257,49 +292,42 @@ export async function ProductView({ slug }: { slug: string }) {
       {/* ================= REVIEW (one card) ================= */}
       <section id="verdict" className="scroll-mt-28 overflow-hidden rounded-2xl border border-slate-200 bg-white">
         <div className="flex items-center justify-between gap-3 bg-slate-900 px-4 py-2.5 text-white">
-          <h2 className="text-base font-extrabold">Indian Kitchen Score™ <span className="ml-1 font-medium text-slate-400">scored for Indian homes</span></h2>
+          <h2 className="text-base font-extrabold">{SCORE_NAME} <span className="ml-1 font-medium text-slate-400">out of 100</span></h2>
           <Link href="/methodology" className="shrink-0 text-xs font-bold text-amber-300 hover:underline">How we score</Link>
         </div>
 
         <div className="divide-y divide-slate-100">
-          {/* score */}
-          <div className="grid gap-4 p-4 md:grid-cols-[170px_minmax(0,1fr)] md:gap-6">
-            <div className="flex items-center gap-4 md:flex-col md:gap-2 md:text-center">
-              <ScoreRing score={total} size={120} />
-              <div className="space-y-1 text-sm text-slate-500">
-                <p><span className={`rounded-full ${st.soft} px-2 py-0.5 text-xs font-extrabold ${st.text}`}>{st.label}</span></p>
-                <p><b className="text-slate-900">{ordinal(rank)}</b> of {ranked.length} in {product.categoryName}</p>
-                <p>
-                  Category avg <b className="text-slate-900">{avgTotal}</b>{' '}
-                  <span className={total >= avgTotal ? 'text-emerald-600' : 'text-rose-600'}>({total >= avgTotal ? '+' : ''}{total - avgTotal})</span>
-                </p>
-                {beats !== null && <p>Beats <b className="text-slate-900">{beats}%</b> of rivals</p>}
+          {/* score: desktop shows everything, mobile shows only the score and opens the details on tap */}
+          <div className="p-4">
+            <div className="hidden gap-6 md:grid md:grid-cols-[170px_minmax(0,1fr)]">
+              <div className="flex flex-col items-center gap-2 text-center">
+                <ScoreRing score={total} size={120} />
+                {scoreChip}
+                {scoreStats}
               </div>
+              {scoreBars}
             </div>
 
-            <div className="space-y-3">
-              {FACTORS.map((f) => {
-                const v = product.score[f.key];
-                const fs = scoreStyle(v);
-                const avg = avgOf((p) => p.score[f.key]);
-                return (
-                  <div key={f.key} title={f.desc}>
-                    <div className="flex items-center justify-between gap-2 text-sm">
-                      <p className="font-bold text-slate-800">
-                        {f.label} <span className="ml-1 text-xs font-medium text-slate-400">{f.weight}%</span>
-                      </p>
-                      <p className={`font-black ${fs.text}`}>{v}</p>
-                    </div>
-                    <div className="relative mt-1.5 h-2.5 rounded-full bg-slate-100">
-                      <div className={`h-2.5 rounded-full ${fs.bar}`} style={{ width: `${Math.min(100, v)}%` }} />
-                      {ranked.length > 1 && (
-                        <span title={`Category average ${avg}`} className="absolute top-1/2 h-3.5 w-0.5 -translate-y-1/2 rounded bg-slate-700/70" style={{ left: `${Math.min(99, avg)}%` }} />
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-              <p className="text-xs text-slate-400">% = weight in the score. The dark tick marks the category average. A research-based judgment, not a lab test.</p>
+            <div className="md:hidden">
+              <div className="flex items-center gap-4">
+                <ScoreRing score={total} size={104} />
+                <div className="space-y-1.5">
+                  {scoreChip}
+                  <p className="text-sm text-slate-500">{ordinal(rank)} of {ranked.length} in {product.categoryName}</p>
+                </div>
+              </div>
+              <details className="group mt-3 overflow-hidden rounded-xl border border-slate-200">
+                <summary className="flex cursor-pointer list-none items-center justify-between px-3.5 py-2.5 text-sm font-bold text-slate-800 [&::-webkit-details-marker]:hidden">
+                  <span>See score breakdown</span>
+                  <svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="transition-transform group-open:rotate-180" aria-hidden="true">
+                    <path d="M2.5 4.5 6 8l3.5-3.5" />
+                  </svg>
+                </summary>
+                <div className="space-y-4 border-t border-slate-100 p-3.5">
+                  {scoreStats}
+                  {scoreBars}
+                </div>
+              </details>
             </div>
           </div>
 
@@ -418,7 +446,7 @@ export async function ProductView({ slug }: { slug: string }) {
                   {compareCols.map((p) => <td key={p.slug} className={`p-3 font-bold ${p.currentPrice === best.price ? bestCell : ''}`}>{inr(p.currentPrice)}</td>)}
                 </tr>
                 <tr>
-                  <td className="p-3 font-medium text-slate-500">Kitchen Score</td>
+                  <td className="p-3 font-medium text-slate-500">Score</td>
                   {compareCols.map((p) => <td key={p.slug} className={`p-3 ${p.score.totalScore === best.score ? bestCell : ''}`}>{p.score.totalScore}/100</td>)}
                 </tr>
                 <tr>

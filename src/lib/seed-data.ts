@@ -1,5 +1,4 @@
-import type { IndianKitchenScore } from '@/db/schema';
-import { calculateIndianKitchenScore } from './scoring';
+import { calculateScore, type ProductScore } from './scoring';
 
 export interface SeedProduct {
   slug: string;
@@ -17,7 +16,7 @@ export interface SeedProduct {
   lowestInDays: number;
   affiliateUrl: string;
   specs: Record<string, string>;
-  score: IndianKitchenScore;
+  score: ProductScore;
   pros: string[];
   cons: string[];
   verdict: string;
@@ -52,12 +51,12 @@ export const INITIAL_PRODUCTS: SeedProduct[] = [
     lowestInDays: 45,
     affiliateUrl: 'https://www.amazon.in/dp/B0D14N2123?tag=kitchenflix-21',
     specs: { Capacity: '4.2 Litres', Wattage: '1500W', Control: 'Analog Dial', Warranty: '2 Years' },
-    score: calculateIndianKitchenScore({
-      indianCookingFit: 92,
-      spaceFit: 88,
-      powerVoltage: 90,
-      serviceWarranty: 94,
-      valueForMoney: 91,
+    score: calculateScore({
+      performance: 92,
+      build: 88,
+      features: 90,
+      service: 94,
+      value: 91,
     }),
     pros: ['Fits 4-5 samosas or 500g paneer tikka in one batch', 'Pan-India Philips service centers'],
     cons: ['Manual timer dial lacks digital presets'],
@@ -79,12 +78,12 @@ export const INITIAL_PRODUCTS: SeedProduct[] = [
     lowestInDays: 60,
     affiliateUrl: 'https://www.amazon.in/dp/B008P7I24C?tag=kitchenflix-21',
     specs: { Motor: '900W Double Ball Bearing', RPM: '22,000 RPM', Runtime: '90 Mins Continuous', Jars: '3 SS Jars' },
-    score: calculateIndianKitchenScore({
-      indianCookingFit: 98,
-      spaceFit: 84,
-      powerVoltage: 96,
-      serviceWarranty: 88,
-      valueForMoney: 90,
+    score: calculateScore({
+      performance: 98,
+      build: 84,
+      features: 96,
+      service: 88,
+      value: 90,
     }),
     pros: ['90-minute continuous runtime handles idli/dosa batter effortlessly', '900W motor crushes turmeric'],
     cons: ['Loud operation at 22,000 RPM'],
@@ -106,12 +105,12 @@ export const INITIAL_PRODUCTS: SeedProduct[] = [
     lowestInDays: 58,
     affiliateUrl: 'https://www.amazon.in/dp/B07V4K892X?tag=kitchenflix-21',
     specs: { Motor: '750W Copper', RPM: '21,000 RPM', Runtime: '30 Mins', Jars: '3 SS Jars' },
-    score: calculateIndianKitchenScore({
-      indianCookingFit: 85,
-      spaceFit: 90,
-      powerVoltage: 84,
-      serviceWarranty: 89,
-      valueForMoney: 95,
+    score: calculateScore({
+      performance: 85,
+      build: 90,
+      features: 84,
+      service: 89,
+      value: 95,
     }),
     pros: ['27% price drop this week', '5-year motor warranty'],
     cons: ['Not built for daily heavy idli batter batches'],
@@ -133,12 +132,12 @@ export const INITIAL_PRODUCTS: SeedProduct[] = [
     lowestInDays: 92,
     affiliateUrl: 'https://www.amazon.in/dp/B07195289M?tag=kitchenflix-21',
     specs: { Purification: 'RO + UV + UF + TDS', Tank: '8 Litres', MaxTDS: 'Up to 2000 ppm', Power: '60W' },
-    score: calculateIndianKitchenScore({
-      indianCookingFit: 93,
-      spaceFit: 86,
-      powerVoltage: 89,
-      serviceWarranty: 91,
-      valueForMoney: 88,
+    score: calculateScore({
+      performance: 93,
+      build: 86,
+      features: 89,
+      service: 91,
+      value: 88,
     }),
     pros: ['Handles borewell & tanker water up to 2000 TDS', 'Spare filters available in every Indian city'],
     cons: ['Annual AMC filter replacement costs ~₹3,500'],

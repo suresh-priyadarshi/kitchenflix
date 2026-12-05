@@ -5,6 +5,7 @@ import { getAllProductsAdmin, getCategoriesAdmin, getPriceHistoryFor, getProduct
 import { getSettings } from '@/lib/settings';
 import { amazonConfigured, buildAmazonUrl, fetchItems } from '@/lib/amazon';
 import { blankProduct } from '@/lib/mappers';
+import { SCORE_FACTORS, SCORE_NAME } from '@/lib/scoring';
 import type { ProductRecord } from '@/lib/types';
 import { faqsToText, specsToText } from '@/lib/form';
 import { fmtDate, inr } from '@/lib/format';
@@ -176,26 +177,20 @@ export default async function EditProduct({
           )}
         </Card>
 
-        <Card title="Indian Kitchen Score™ (0–100 each)">
+        <Card title={`${SCORE_NAME} (0–100 each)`}>
           <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-5">
-            {[
-              ['indianCookingFit', 'Cooking / home fit (35%)', 90],
-              ['spaceFit', 'Space (20%)', 88],
-              ['powerVoltage', 'Power (20%)', 88],
-              ['serviceWarranty', 'Service (15%)', 90],
-              ['valueForMoney', 'Value (10%)', 90],
-            ].map(([k, label, def]) => (
-              <div key={String(k)}>
-                <label className="block text-[11px] text-slate-600">{label}</label>
+            {SCORE_FACTORS.map((f) => (
+              <div key={f.key}>
+                <label className="block text-[11px] text-slate-600">{f.label} ({f.weight}%)</label>
                 <input
-                  type="number" min={0} max={100} name={String(k)}
-                  defaultValue={p ? p.score[k as keyof typeof p.score] : Number(def)}
+                  type="number" min={0} max={100} name={f.key}
+                  defaultValue={p ? p.score[f.key] : f.formDefault}
                   className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1"
                 />
               </div>
             ))}
           </div>
-          <p className="mt-3 text-xs text-slate-500">The total out of 100 is calculated automatically.</p>
+          <p className="mt-3 text-xs text-slate-500">The total out of 100 is calculated automatically from these five scores.</p>
         </Card>
 
         <Card title="Review content">

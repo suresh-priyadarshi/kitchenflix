@@ -4,17 +4,12 @@ import { getSettings } from '@/lib/settings';
 import { fmtDate, inr } from '@/lib/format';
 import { WhatsAppBox } from '@/components/WhatsAppBox';
 import { categoryIcon } from '@/lib/category-icon';
+import { SCORE_FACTORS, SCORE_NAME } from '@/lib/scoring';
 import { CategoryIcon } from '@/components/CategoryIcon';
 
 export const dynamic = 'force-dynamic';
 
-const FACTORS = [
-  ['Indian cooking or home fit', 'Kadhais, wet grinding, tadka smoke, hard water. Weighted the most (35%).'],
-  ['Space', 'Whether the size suits Indian kitchens and families (20%).'],
-  ['Power', 'Wattage and capacity for the job, and Indian voltage (20%).'],
-  ['Service', 'The brand’s service network and warranty in India (15%).'],
-  ['Value', 'What you get for the price against direct rivals (10%).'],
-];
+const FACTORS = SCORE_FACTORS.map((f) => [f.label, `${f.desc} (${f.weight}%)`] as const);
 
 export default async function HomePage() {
   const [s, cats, drops, brands, featured, latest] = await Promise.all([
@@ -165,7 +160,7 @@ export default async function HomePage() {
       )}
 
       <section className="rounded-2xl border border-slate-200 bg-white p-6 md:p-8">
-        <h2 className="text-xl font-bold text-slate-900">How the Indian Kitchen Score™ works</h2>
+        <h2 className="text-xl font-bold text-slate-900">How the {SCORE_NAME} works</h2>
         <p className="mt-1 text-sm text-slate-600">Out of 100, on five factors, from maker specs, Amazon buyer ratings and warranty terms. A research-based judgment, not a lab test.</p>
         <ul className="mt-4 grid gap-3 md:grid-cols-5">
           {FACTORS.map(([t, d]) => (
