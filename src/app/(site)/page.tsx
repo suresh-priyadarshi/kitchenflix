@@ -51,7 +51,7 @@ export default async function HomePage() {
           <h2 className="text-2xl font-bold text-slate-900">What are you buying?</h2>
           <p className="text-sm text-slate-600">Pick a category to compare every model we list, or buy our pick for most homes.</p>
         </div>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-5 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 md:gap-x-5 md:gap-y-4 lg:grid-cols-5">
           {cats.map((c) => {
             const img = c.image || c.pick?.images[0];
             return (
@@ -71,19 +71,19 @@ export default async function HomePage() {
                     )}
                   </div>
                 </Link>
-                <div className="flex flex-1 flex-col px-3 pb-3.5 pt-3.5">
+                <div className="flex flex-1 flex-col px-3.5 py-3">
                   <Link href={`/${c.slug}`} className="text-sm font-bold leading-snug text-slate-900 hover:text-amber-700 md:text-base">{c.name}</Link>
-                  <p className="mt-1 text-[11px] text-slate-500">
+                  <p className="mt-0.5 text-[11px] text-slate-500">
                     {c.count} items{c.count > 0 ? ` · from ${inr(c.startingPrice)}` : ''}
                   </p>
                   {c.pick && (
-                    <div className="mt-4 flex flex-1 flex-col justify-end">
-                      <div className="rounded-lg border border-slate-100 bg-slate-50 px-2 py-2.5">
+                    <div className="mt-3 flex flex-1 flex-col justify-end">
+                      <div className="rounded-lg border border-slate-100 bg-slate-50 px-2.5 py-2">
                         <div className="flex items-center justify-between gap-1.5 whitespace-nowrap">
                           <span className="min-w-0 truncate text-[10px] font-extrabold uppercase tracking-wide text-emerald-700">Our pick</span>
                           <span className="shrink-0 text-xs font-extrabold text-slate-900 md:text-sm">{inr(c.pick.currentPrice)}</span>
                         </div>
-                        <Link href={`/${c.pick.categorySlug}/${c.pick.slug}`} title={c.pick.title} className="mt-1.5 block truncate text-xs font-semibold text-slate-900 hover:underline">
+                        <Link href={`/${c.pick.categorySlug}/${c.pick.slug}`} title={c.pick.title} className="mt-1 block truncate text-xs font-semibold text-slate-900 hover:underline">
                           {c.pick.title}
                         </Link>
                       </div>
@@ -91,7 +91,7 @@ export default async function HomePage() {
                         href={c.pick.affiliateUrl}
                         target="_blank"
                         rel="nofollow sponsored noopener"
-                        className="mt-3 block w-full rounded-lg bg-amber-400 py-2.5 text-center text-sm font-extrabold text-slate-950 transition hover:bg-amber-300"
+                        className="mt-2 block w-full rounded-lg bg-amber-400 py-2.5 text-center text-sm font-extrabold text-slate-950 transition hover:bg-amber-300"
                       >
                         Buy on Amazon
                       </a>
