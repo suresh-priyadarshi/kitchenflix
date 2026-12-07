@@ -1,11 +1,13 @@
 import Link from 'next/link';
+import { ConfirmSubmit } from '@/components/admin/ConfirmSubmit';
+import { FormGuard } from '@/components/admin/FormGuard';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth';
 import { getPageById } from '@/lib/data';
 import { RichTextEditor } from '@/components/RichTextEditor';
 import { deletePageAction, savePageAction } from '../../actions';
 import {
-  AdminShell, Card, Check, ERROR_TEXT, Field, Notice, PageHeader, btnDanger, btnPrimary, inputCls,
+  AdminShell, Card, Check, ERROR_TEXT, Field, Notice, PageHeader, StickyBar, btnDanger, btnPrimary, inputCls,
 } from '../../_components/ui';
 
 export const dynamic = 'force-dynamic';
@@ -32,6 +34,7 @@ export default async function EditPage({
       />
       {sp.error && <Notice kind="error">{ERROR_TEXT[sp.error] || 'Something went wrong.'}</Notice>}
       <form action={savePageAction} className="space-y-5">
+        <FormGuard />
         {page && <input type="hidden" name="id" value={page.id} />}
         <Card>
           <div className="grid gap-4 text-sm md:grid-cols-2">
@@ -53,12 +56,23 @@ export default async function EditPage({
         <Card title="Content">
           <RichTextEditor name="content" defaultValue={page?.content || ''} minHeight={420} />
         </Card>
-        <button type="submit" className={btnPrimary}>{isNew ? 'Save page' : 'Update page'}</button>
+        <StickyBar>
+          <button type="submit" className={btnPrimary}>{isNew ? 'Save page' : 'Update page'}</button>
+          <Link href="/admin/pages" className="text-sm font-semibold text-slate-600 hover:underline">Cancel</Link>
+          {page && (
+            <Link href={`/${page.slug}`} target="_blank" className="ml-auto text-sm font-bold text-amber-700 hover:underline">View on site ↗</Link>
+          )}
+        </StickyBar>
       </form>
       {page && (
         <form action={deletePageAction} className="mt-8 border-t border-slate-300 pt-6">
           <input type="hidden" name="id" value={page.id} />
-          <button type="submit" className={btnDanger}>Delete this page</button>
+          <ConfirmSubmit
+            label="Delete this page"
+            title="Delete this page?"
+            message={`The page “${page.title}” (/${page.slug}) will be permanently deleted. Links to it will stop working.`}
+            className={btnDanger}
+          />
         </form>
       )}
     </AdminShell>

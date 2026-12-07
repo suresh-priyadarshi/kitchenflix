@@ -127,3 +127,12 @@ export const ERROR_TEXT: Record<string, string> = {
   slug: 'That URL slug is already used. Choose a different one.',
   reserved: 'That address is already used by the site, a page or a category. Choose a different one.',
 };
+
+// Save bar that stays at the bottom of long edit forms.
+export function StickyBar({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="sticky bottom-0 z-20 -mx-4 mt-6 flex flex-wrap items-center gap-3 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur-xs md:-mx-8 md:px-8">
+      {children}
+    </div>
+  );
+}

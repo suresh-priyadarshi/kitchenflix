@@ -110,3 +110,15 @@ export async function serveMedia(id: number): Promise<Response> {
     return new Response('Not found', { status: 404 });
   }
 }
+
+export async function countMediaMissingAlt(): Promise<number> {
+  if (!process.env.DATABASE_URL) return 0;
+  try {
+    return await run(async () => {
+      const [rows] = await pool.query<RowDataPacket[]>("SELECT COUNT(*) AS c FROM media WHERE alt_text = ''");
+      return Number(rows[0]?.c ?? 0);
+    });
+  } catch {
+    return 0;
+  }
+}

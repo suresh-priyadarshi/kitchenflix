@@ -1,8 +1,9 @@
 import { requireAdmin } from '@/lib/auth';
+import { FormGuard } from '@/components/admin/FormGuard';
 import { SETTING_DEFS, getSettings } from '@/lib/settings';
 import { ImageField } from '@/components/ImageField';
 import { saveSettingsAction } from '../actions';
-import { AdminShell, Card, Field, Notice, PageHeader, btnPrimary, inputCls } from '../_components/ui';
+import { AdminShell, Card, Field, Notice, PageHeader, StickyBar, btnPrimary, inputCls } from '../_components/ui';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,6 +22,7 @@ export default async function AdminSettings({
       <PageHeader title="Site settings" subtitle="Texts, links and options used across the whole site." />
       {sp.saved && <Notice>Settings saved. The live site is updated.</Notice>}
       <form action={saveSettingsAction} className="space-y-5">
+        <FormGuard />
         {groups.map((g) => (
           <Card key={g} title={g}>
             <div className="grid gap-4 text-sm md:grid-cols-2">
@@ -38,7 +40,9 @@ export default async function AdminSettings({
             </div>
           </Card>
         ))}
-        <button type="submit" className={btnPrimary}>Save settings</button>
+        <StickyBar>
+          <button type="submit" className={btnPrimary}>Save settings</button>
+        </StickyBar>
       </form>
     </AdminShell>
   );

@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { ConfirmSubmit } from '@/components/admin/ConfirmSubmit';
+import { FormGuard } from '@/components/admin/FormGuard';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth';
 import { getAllProductsAdmin, getCategoriesAdmin, getPostById } from '@/lib/data';
@@ -7,7 +9,7 @@ import { ImageField } from '@/components/ImageField';
 import { RichTextEditor } from '@/components/RichTextEditor';
 import { deletePostAction, savePostAction } from '../../actions';
 import {
-  AdminShell, Card, Check, ERROR_TEXT, Field, Notice, PageHeader, btnDanger, btnPrimary, inputCls,
+  AdminShell, Card, Check, ERROR_TEXT, Field, Notice, PageHeader, StickyBar, btnDanger, btnPrimary, inputCls,
 } from '../../_components/ui';
 
 export const dynamic = 'force-dynamic';
@@ -36,6 +38,7 @@ export default async function EditPost({
       {sp.error && <Notice kind="error">{ERROR_TEXT[sp.error] || 'Something went wrong.'}</Notice>}
 
       <form action={savePostAction} className="space-y-5">
+        <FormGuard />
         {post && <input type="hidden" name="id" value={post.id} />}
         <Card>
           <div className="grid gap-4 text-sm md:grid-cols-2">
@@ -90,13 +93,24 @@ export default async function EditPost({
           </div>
         </Card>
 
-        <button type="submit" className={btnPrimary}>{isNew ? 'Save post' : 'Update post'}</button>
+        <StickyBar>
+          <button type="submit" className={btnPrimary}>{isNew ? 'Save post' : 'Update post'}</button>
+          <Link href="/admin/posts" className="text-sm font-semibold text-slate-600 hover:underline">Cancel</Link>
+          {post && post.isPublished && (
+            <Link href={`/blog/${post.slug}`} target="_blank" className="ml-auto text-sm font-bold text-amber-700 hover:underline">View on site ↗</Link>
+          )}
+        </StickyBar>
       </form>
 
       {post && (
         <form action={deletePostAction} className="mt-8 border-t border-slate-300 pt-6">
           <input type="hidden" name="id" value={post.id} />
-          <button type="submit" className={btnDanger}>Delete this post permanently</button>
+          <ConfirmSubmit
+            label="Delete this post permanently"
+            title="Delete this post?"
+            message={`“${post.title}” will be permanently deleted. To keep it but hide it, untick “Published” and save instead.`}
+            className={btnDanger}
+          />
         </form>
       )}
     </AdminShell>

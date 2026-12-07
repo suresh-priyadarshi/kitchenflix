@@ -3,7 +3,7 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import type { ResultSetHeader } from 'mysql2/promise';
 import { db } from '@/db';
 import { categories, pages, posts, priceHistory, products, settings } from '@/db/schema';
@@ -57,7 +57,10 @@ const isDuplicate = (e: unknown) => {
 // ---------------------------------------------------------------------------
 export async function loginAction(fd: FormData) {
   if (!adminConfigured()) redirect('/admin?error=noconfig');
-  if (!checkPassword(String(fd.get('password') || ''))) redirect('/admin?error=password');
+  if (!checkPassword(String(fd.get('password') || ''))) {
+    await new Promise((res) => setTimeout(res, 1200)); // slows down password guessing
+    redirect('/admin?error=password');
+  }
   const store = await cookies();
   store.set(COOKIE_NAME, makeToken(), {
     httpOnly: true,
@@ -238,6 +241,25 @@ export async function deleteProductAction(fd: FormData) {
   redirect('/admin/products?deleted=1');
 }
 
+// Publish / hide / delete many products at once (checkboxes in the products list).
+export async function bulkProductsAction(fd: FormData) {
+  await assertAdmin();
+  const op = str(fd, 'op');
+  const ids = fd.getAll('ids').map((v) => Number(v)).filter(Boolean);
+  if (!ids.length) redirect('/admin/products?bulk=none');
+
+  if (op === 'publish' || op === 'hide') {
+    await db.update(products).set({ isPublished: op === 'publish' }).where(inArray(products.id, ids));
+  } else if (op === 'delete') {
+    await db.delete(priceHistory).where(inArray(priceHistory.productId, ids));
+    await db.delete(products).where(inArray(products.id, ids));
+  } else {
+    redirect('/admin/products');
+  }
+  refreshSite();
+  redirect(`/admin/products?bulk=${op}&n=${ids.length}`);
+}
+
 export async function bulkPricesAction(fd: FormData) {
   await assertAdmin();
   let changed = 0;
@@ -358,6 +380,17 @@ export async function savePostAction(fd: FormData) {
   } catch (e) {
     if (isDuplicate(e)) redirect(`${back}?error=slug`);
     throw e;
+  }
+  refreshSite();
+  redirect('/admin/posts?saved=1');
+}
+
+export async function togglePostAction(fd: FormData) {
+  await assertAdmin();
+  const id = Number(str(fd, 'id'));
+  if (id) {
+    const rows = await db.select().from(posts).where(eq(posts.id, id)).limit(1);
+    if (rows[0]) await db.update(posts).set({ isPublished: !rows[0].isPublished }).where(eq(posts.id, id));
   }
   refreshSite();
   redirect('/admin/posts?saved=1');

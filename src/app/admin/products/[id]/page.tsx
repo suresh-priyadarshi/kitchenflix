@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { ConfirmSubmit } from '@/components/admin/ConfirmSubmit';
+import { FormGuard } from '@/components/admin/FormGuard';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth';
 import { getAllProductsAdmin, getCategoriesAdmin, getPriceHistoryFor, getProductById } from '@/lib/data';
@@ -13,7 +15,7 @@ import { ImageField } from '@/components/ImageField';
 import { RichTextEditor } from '@/components/RichTextEditor';
 import { deleteProductAction, saveProductAction } from '../../actions';
 import {
-  AdminShell, Card, Check, ERROR_TEXT, Field, Notice, PageHeader, btnDanger, btnPrimary, inputCls,
+  AdminShell, Card, Check, ERROR_TEXT, Field, Notice, PageHeader, StickyBar, btnDanger, btnPrimary, inputCls,
 } from '../../_components/ui';
 
 export const dynamic = 'force-dynamic';
@@ -102,6 +104,7 @@ export default async function EditProduct({
       )}
 
       <form action={saveProductAction} className="space-y-5">
+        <FormGuard />
         {editingId && <input type="hidden" name="id" value={editingId} />}
 
         <Card title="Basics">
@@ -234,13 +237,24 @@ export default async function EditProduct({
           </Field>
         </Card>
 
-        <button type="submit" className={btnPrimary}>{isNew ? 'Save product' : 'Update product'}</button>
+        <StickyBar>
+          <button type="submit" className={btnPrimary}>{isNew ? 'Save product' : 'Update product'}</button>
+          <Link href="/admin/products" className="text-sm font-semibold text-slate-600 hover:underline">Cancel</Link>
+          {!isNew && p?.slug && (
+            <Link href={`/${p.categorySlug}/${p.slug}`} target="_blank" className="ml-auto text-sm font-bold text-amber-700 hover:underline">View on site ↗</Link>
+          )}
+        </StickyBar>
       </form>
 
       {!isNew && p?.id && (
         <form action={deleteProductAction} className="mt-8 border-t border-slate-300 pt-6">
           <input type="hidden" name="id" value={p.id} />
-          <button type="submit" className={btnDanger}>Delete this product permanently</button>
+          <ConfirmSubmit
+            label="Delete this product permanently"
+            title="Delete this product?"
+            message={`“${p.title}” and its price history will be permanently deleted. To just remove it from the site, untick “Published” and save instead.`}
+            className={btnDanger}
+          />
         </form>
       )}
     </AdminShell>

@@ -2,6 +2,9 @@ import Link from 'next/link';
 import { isAdmin, adminConfigured } from '@/lib/auth';
 import { probeSchema } from '@/lib/schema-sql';
 import { amazonConfigured } from '@/lib/amazon';
+import { getAllProductsAdmin, getPosts } from '@/lib/data';
+import { countMediaMissingAlt } from '@/lib/media';
+import { fmtDate } from '@/lib/format';
 import { loginAction, updateDatabaseAction, importSampleDataAction } from './actions';
 import { AdminShell, Card, Notice, PageHeader, btnGhost, btnPrimary, inputCls } from './_components/ui';
 
@@ -38,6 +41,22 @@ export default async function AdminHome({
   const allOk = status.length > 0 && status.every((s) => s.ok);
   const count = (t: string) => status.find((s) => s.table === t)?.count ?? 0;
 
+  // things that need attention + recent work
+  const [products, posts, missingAlt] = allOk
+    ? await Promise.all([getAllProductsAdmin(), getPosts({ includeDrafts: true }), countMediaMissingAlt()])
+    : [[], [], 0];
+  const hidden = products.filter((p) => !p.isPublished).length;
+  const noImage = products.filter((p) => p.images.length === 0).length;
+  const drafts = posts.filter((p) => !p.isPublished).length;
+  const attention = [
+    { n: noImage, text: 'products have no image', href: '/admin/products?status=noimage' },
+    { n: hidden, text: 'products are hidden from the site', href: '/admin/products?status=hidden' },
+    { n: drafts, text: 'blog posts are still drafts', href: '/admin/posts?status=draft' },
+    { n: missingAlt, text: 'images have no alt text (SEO)', href: '/admin/media' },
+  ].filter((a) => a.n > 0);
+  const recentProducts = [...products].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, 5);
+  const recentPosts = posts.slice(0, 5);
+
   const tiles = [
     { label: 'Products', value: count('products'), href: '/admin/products' },
     { label: 'Categories', value: count('categories'), href: '/admin/categories' },
@@ -63,6 +82,63 @@ export default async function AdminHome({
           </Link>
         ))}
       </div>
+
+      {allOk && (
+        <div className="mb-5 flex flex-wrap gap-2">
+          <Link href="/admin/products/new" className={btnPrimary}>+ Product</Link>
+          <Link href="/admin/products/import" className={btnGhost}>Import from Amazon</Link>
+          <Link href="/admin/posts/new" className={btnGhost}>+ Blog post</Link>
+          <Link href="/admin/pages/new" className={btnGhost}>+ Page</Link>
+          <Link href="/admin/media" className={btnGhost}>Upload images</Link>
+        </div>
+      )}
+
+      {allOk && (
+        <div className="mb-5 grid gap-5 lg:grid-cols-3">
+          <Card title="Needs attention">
+            {attention.length === 0 ? (
+              <p className="text-sm font-semibold text-emerald-700">✓ Everything looks good.</p>
+            ) : (
+              <ul className="space-y-2 text-sm">
+                {attention.map((a) => (
+                  <li key={a.text}>
+                    <Link href={a.href} className="flex items-center gap-2 text-slate-700 hover:text-amber-700">
+                      <span className="grid h-7 min-w-7 place-items-center rounded-full bg-amber-100 px-2 text-xs font-extrabold text-amber-800">{a.n}</span>
+                      <span className="hover:underline">{a.text}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+          <Card title="Recently updated products">
+            {recentProducts.length === 0 ? <p className="text-sm text-slate-500">No products yet.</p> : (
+              <ul className="space-y-2 text-sm">
+                {recentProducts.map((p) => (
+                  <li key={p.id} className="flex items-center justify-between gap-2">
+                    <Link href={`/admin/products/${p.id}`} className="truncate font-medium text-slate-800 hover:text-amber-700 hover:underline" title={p.title}>{p.title}</Link>
+                    <span className="shrink-0 text-xs text-slate-400">{fmtDate(p.updatedAt)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+          <Card title="Latest blog posts">
+            {recentPosts.length === 0 ? <p className="text-sm text-slate-500">No posts yet.</p> : (
+              <ul className="space-y-2 text-sm">
+                {recentPosts.map((p) => (
+                  <li key={p.id} className="flex items-center justify-between gap-2">
+                    <Link href={`/admin/posts/${p.id}`} className="truncate font-medium text-slate-800 hover:text-amber-700 hover:underline" title={p.title}>
+                      {p.title}
+                    </Link>
+                    <span className={`shrink-0 text-xs ${p.isPublished ? 'text-slate-400' : 'font-bold text-amber-700'}`}>{p.isPublished ? fmtDate(p.publishedAt) : 'Draft'}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </div>
+      )}
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Card title="Database">

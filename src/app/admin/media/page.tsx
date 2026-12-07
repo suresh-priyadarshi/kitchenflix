@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { requireAdmin } from '@/lib/auth';
 import { getMedia, listMedia } from '@/lib/media';
 import { MediaUploader } from '@/components/MediaUploader';
+import { ConfirmSubmit } from '@/components/admin/ConfirmSubmit';
+import { Pagination } from '../_components/Pagination';
 import { deleteMediaAction, updateMediaAction } from '../actions';
 import { AdminShell, Card, Field, Notice, PageHeader, btnDanger, btnPrimary, inputCls } from '../_components/ui';
 
@@ -10,13 +12,15 @@ export const dynamic = 'force-dynamic';
 export default async function AdminMedia({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; edit?: string; saved?: string; deleted?: string }>;
+  searchParams: Promise<{ q?: string; edit?: string; page?: string; saved?: string; deleted?: string }>;
 }) {
   await requireAdmin();
   const sp = await searchParams;
   const q = (sp.q || '').trim();
+  const PAGE_SIZE = 24;
+  const page = Math.max(1, Number(sp.page) || 1);
   const [{ items, total }, editing] = await Promise.all([
-    listMedia(q, 120),
+    listMedia(q, PAGE_SIZE, (page - 1) * PAGE_SIZE),
     sp.edit ? getMedia(Number(sp.edit)) : Promise.resolve(undefined),
   ]);
   const ext = editing?.url.match(/\.(\w+)$/)?.[1] || '';
@@ -67,7 +71,12 @@ export default async function AdminMedia({
                 </form>
                 <form action={deleteMediaAction} className="mt-5 border-t border-slate-200 pt-4">
                   <input type="hidden" name="id" value={editing.id} />
-                  <button type="submit" className={btnDanger}>Delete image</button>
+                  <ConfirmSubmit
+                    label="Delete image"
+                    title="Delete this image?"
+                    message={`“${editing.title || editing.name}” will be permanently deleted. Posts or products that still use it will show a broken image.`}
+                    className={btnDanger}
+                  />
                   <span className="ml-3 text-[11px] text-slate-500">Pages that still use it will show a broken image.</span>
                 </form>
               </div>
@@ -90,7 +99,7 @@ export default async function AdminMedia({
             {items.map((m) => (
               <Link
                 key={m.id}
-                href={`/admin/media?edit=${m.id}${q ? `&q=${encodeURIComponent(q)}` : ''}`}
+                href={`/admin/media?edit=${m.id}${q ? `&q=${encodeURIComponent(q)}` : ''}${page > 1 ? `&page=${page}` : ''}`}
                 className={`rounded-lg border p-2 text-[11px] hover:border-slate-400 ${editing?.id === m.id ? 'border-amber-500' : 'border-slate-200'}`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -101,6 +110,7 @@ export default async function AdminMedia({
             ))}
           </div>
         )}
+        <Pagination page={page} pages={Math.max(1, Math.ceil(total / PAGE_SIZE))} total={total} size={PAGE_SIZE} basePath="/admin/media" params={{ q: q || undefined }} />
         <p className="mt-4 text-xs text-slate-500">Images are resized in your browser (max 1200 px) before upload and stored in your database. Click an image to edit.</p>
       </Card>
     </AdminShell>

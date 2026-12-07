@@ -1,5 +1,9 @@
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/auth';
+import { paginate } from '@/lib/paginate';
+import { Pagination } from '../_components/Pagination';
+import { ConfirmSubmit } from '@/components/admin/ConfirmSubmit';
+import { FormGuard } from '@/components/admin/FormGuard';
 import { getAllProductsAdmin, getCategoriesAdmin } from '@/lib/data';
 import { faqsToText } from '@/lib/form';
 import { ImageField } from '@/components/ImageField';
@@ -15,12 +19,14 @@ export const dynamic = 'force-dynamic';
 export default async function AdminCategories({
   searchParams,
 }: {
-  searchParams: Promise<{ edit?: string; saved?: string; deleted?: string; error?: string }>;
+  searchParams: Promise<{ edit?: string; page?: string; saved?: string; deleted?: string; error?: string }>;
 }) {
   await requireAdmin();
   const sp = await searchParams;
   const [cats, prods] = await Promise.all([getCategoriesAdmin(), getAllProductsAdmin()]);
   const editing = sp.edit ? cats.find((c) => String(c.id) === sp.edit) : undefined;
+  const pg = paginate(cats, sp.page, 15);
+  const editingCount = editing ? prods.filter((p) => p.categorySlug === editing.slug).length : 0;
 
   return (
     <AdminShell active="categories">
@@ -35,24 +41,26 @@ export default async function AdminCategories({
             <p className="text-sm text-slate-600">No categories yet. Add your first one using the form.</p>
           ) : (
             <ul className="divide-y divide-slate-100">
-              {cats.map((c) => (
+              {pg.items.map((c) => (
                 <li key={c.id} className="flex items-center justify-between py-2.5 text-sm">
                   <div>
-                    <p className="font-semibold text-slate-900">{c.name}</p>
+                    <Link href={`/admin/categories?edit=${c.id}${pg.page > 1 ? `&page=${pg.page}` : ''}`} className="font-semibold text-slate-900 hover:text-amber-700 hover:underline">{c.name}</Link>
                     <p className="text-[11px] text-slate-500">
                       {c.groupName} · /{c.slug} · {prods.filter((p) => p.categorySlug === c.slug).length} products · order {c.sortOrder}
                     </p>
                   </div>
-                  <Link href={`/admin/categories?edit=${c.id}`} className="text-xs font-bold text-slate-800 hover:underline">Edit</Link>
+                  <Link href={`/admin/categories?edit=${c.id}${pg.page > 1 ? `&page=${pg.page}` : ''}`} className="text-xs font-bold text-slate-800 hover:underline">Edit</Link>
                 </li>
               ))}
             </ul>
           )}
+          <Pagination page={pg.page} pages={pg.pages} total={pg.total} size={15} basePath="/admin/categories" />
         </Card>
 
         <div className="space-y-4">
           <Card title={editing ? `Edit: ${editing.name}` : 'Add category'}>
             <form action={saveCategoryAction} className="grid gap-4 text-sm md:grid-cols-2">
+              <FormGuard />
               {editing && <input type="hidden" name="id" value={editing.id} />}
               <Field label="Name *">
                 <input name="name" required defaultValue={editing?.name || ''} className={inputCls} />
@@ -103,7 +111,14 @@ export default async function AdminCategories({
             {editing && (
               <form action={deleteCategoryAction} className="mt-6 border-t border-slate-200 pt-4">
                 <input type="hidden" name="id" value={editing.id} />
-                <button type="submit" className={btnDanger}>Delete category</button>
+                <ConfirmSubmit
+                  label="Delete category"
+                  title="Delete this category?"
+                  message={editingCount > 0
+                    ? `“${editing.name}” has ${editingCount} product(s). The products are kept but their category page and menu entry will disappear until you give them another category.`
+                    : `The category “${editing.name}” will be permanently deleted.`}
+                  className={btnDanger}
+                />
               </form>
             )}
           </Card>
