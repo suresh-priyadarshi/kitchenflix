@@ -4,6 +4,7 @@ import { getSettings } from '@/lib/settings';
 import { fmtDate, inr } from '@/lib/format';
 import { WhatsAppBox } from '@/components/WhatsAppBox';
 import { categoryIcon } from '@/lib/category-icon';
+import { priceChange } from '@/lib/price-change';
 import { SCORE_FACTORS, SCORE_NAME } from '@/lib/scoring';
 import { CategoryIcon } from '@/components/CategoryIcon';
 
@@ -112,28 +113,58 @@ export default async function HomePage() {
         {drops.length === 0 ? (
           <p className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">No big price drops this week. Check back soon.</p>
         ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="kf-noscroll -mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-1 sm:-mx-4 sm:px-4 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3">
             {drops.slice(0, 6).map((item) => {
-              const ref = item.weekAgoPrice || item.previousPrice;
-              const pct = Math.round(((ref - item.currentPrice) / ref) * 100);
+              const ch = priceChange(item);
+              if (!ch) return null;
+              const down = ch.dir === 'down';
               return (
-                <div key={item.slug} className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5">
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-slate-500">{item.categoryName}</span>
-                      <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-700">−{pct}%</span>
-                    </div>
-                    <Link href={`/${item.categorySlug}/${item.slug}`} className="mt-2 block text-base font-bold text-slate-900 hover:text-amber-700">{item.title}</Link>
+                <article key={item.slug} className="flex w-[84%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:border-slate-300 hover:shadow-sm sm:w-[60%] md:w-auto md:shrink">
+                  <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50 px-4 py-2">
+                    <span className="truncate text-xs font-bold uppercase tracking-wide text-slate-500">{item.categoryName}</span>
+                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-extrabold leading-none text-white ${down ? 'bg-emerald-600' : 'bg-rose-600'}`}>
+                      {down ? '▼' : '▲'} {ch.pct}%
+                    </span>
                   </div>
-                  <div className="mt-4 flex items-baseline justify-between border-t border-slate-100 pt-3">
+
+                  <div className="flex flex-1 flex-col gap-3 p-4">
+                    <div className="flex gap-3">
+                      <Link href={`/${item.categorySlug}/${item.slug}`} className="flex h-[72px] w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-100 bg-white">
+                        {item.images[0] ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={item.images[0]} alt={item.title} loading="lazy" className="h-full w-full object-contain p-1" />
+                        ) : (
+                          <span className="text-[10px] text-slate-400">No image</span>
+                        )}
+                      </Link>
+                      <Link href={`/${item.categorySlug}/${item.slug}`} className="line-clamp-3 text-base font-bold leading-snug text-slate-900 hover:text-amber-700">
+                        {item.title}
+                      </Link>
+                    </div>
+
                     <div>
-                      <span className="text-lg font-extrabold text-slate-900">{inr(item.currentPrice)}</span>
-                      <span className="ml-2 text-xs text-slate-400 line-through">{inr(ref)}</span>
-                      {item.lowestInDays > 0 && <p className="mt-0.5 text-[11px] font-medium text-emerald-700">Lowest we’ve recorded in {item.lowestInDays} days</p>}
+                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                        <span className={`text-2xl font-black leading-none ${down ? 'text-emerald-700' : 'text-rose-600'}`}>{inr(item.currentPrice)}</span>
+                        <span className="text-sm text-slate-400 line-through">{inr(ch.ref)}</span>
+                      </div>
+                      <p className={`mt-1 text-sm font-bold ${down ? 'text-emerald-700' : 'text-rose-600'}`}>
+                        {down ? `You save ${inr(ch.amount)}` : `${inr(ch.amount)} more than last week`}
+                      </p>
+                      {item.lowestInDays > 0 && down && (
+                        <p className="mt-1 text-xs font-semibold text-slate-500">📉 Lowest we’ve recorded in {item.lowestInDays} days</p>
+                      )}
                     </div>
-                    <a href={item.affiliateUrl} target="_blank" rel="nofollow sponsored noopener" className="text-xs font-bold text-amber-700 hover:underline">Amazon →</a>
+
+                    <div className="mt-auto grid grid-cols-2 gap-2 pt-1">
+                      <a href={item.affiliateUrl} target="_blank" rel="nofollow sponsored noopener" className="rounded-lg bg-amber-400 px-3 py-2.5 text-center text-sm font-extrabold text-slate-950 transition hover:bg-amber-300">
+                        Buy on Amazon
+                      </a>
+                      <Link href={`/${item.categorySlug}/${item.slug}`} className="rounded-lg border-2 border-slate-800 bg-transparent px-3 py-2.5 text-center text-sm font-bold text-slate-800 transition hover:bg-slate-100">
+                        View details
+                      </Link>
+                    </div>
                   </div>
-                </div>
+                </article>
               );
             })}
           </div>

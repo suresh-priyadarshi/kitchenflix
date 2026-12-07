@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { priceChange } from '@/lib/price-change';
 import Link from 'next/link';
 import type { ProductRecord } from '@/lib/types';
 import { inr, pctOff } from '@/lib/format';
@@ -226,7 +227,7 @@ export function CategoryListing({ products }: { products: ProductRecord[] }) {
           <div className="space-y-3">
             {list.map((p) => {
               const off = pctOff(p.mrp, p.currentPrice);
-              const dropped = (p.weekAgoPrice || 0) > 0 && (p.weekAgoPrice! - p.currentPrice) / p.weekAgoPrice! >= 0.03;
+              const ch = priceChange(p);
               return (
                 <article
                   key={p.slug}
@@ -245,7 +246,11 @@ export function CategoryListing({ products }: { products: ProductRecord[] }) {
                   <div className="min-w-0 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-1.5">
                       {p.badge && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-extrabold text-amber-800">★ {p.badge}</span>}
-                      {dropped && <span className="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-extrabold text-rose-700">↓ Price drop</span>}
+                      {ch && ch.pct >= 3 && (
+                        <span className={`rounded-full px-2 py-0.5 text-xs font-extrabold ${ch.dir === 'down' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
+                          {ch.dir === 'down' ? '▼ Price drop' : '▲ Price up'} {ch.pct}%
+                        </span>
+                      )}
                       <span className="text-xs font-semibold text-slate-500">{p.brand}</span>
                     </div>
                     <Link href={`/${p.categorySlug}/${p.slug}`} className="block text-base font-bold leading-snug text-slate-900 hover:text-amber-700">

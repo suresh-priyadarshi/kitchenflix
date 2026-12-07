@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { priceChange } from '@/lib/price-change';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getAllProducts, getProductBySlug } from '@/lib/data';
@@ -146,6 +147,7 @@ export async function ProductView({ slug }: { slug: string }) {
     rating: Math.max(...compareCols.map((p) => parseFloat(p.amazonRating) || 0)),
   };
   const bestCell = 'bg-emerald-50 font-bold text-emerald-800';
+  const trend = priceChange(product);
 
   const scoreChip = (
     <span className={`inline-block rounded-full ${st.soft} px-3 py-0.5 text-xs font-extrabold ${st.text}`}>{st.label}</span>
@@ -234,7 +236,12 @@ export async function ProductView({ slug }: { slug: string }) {
                     <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-xs font-extrabold text-white">{off}% OFF</span>
                   </>
                 )}
-                {product.lowestInDays > 0 && <span className="text-xs font-bold text-emerald-700">📉 lowest in {product.lowestInDays} days</span>}
+                {trend && (
+                  <span className={`rounded px-1.5 py-0.5 text-xs font-extrabold ${trend.dir === 'down' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
+                    {trend.dir === 'down' ? '▼' : '▲'} {trend.pct}% vs last week
+                  </span>
+                )}
+                {product.lowestInDays > 0 && trend?.dir !== 'up' && <span className="text-xs font-bold text-emerald-700">📉 lowest in {product.lowestInDays} days</span>}
               </div>
 
               <div className="mt-2.5 flex flex-wrap items-center gap-2">
