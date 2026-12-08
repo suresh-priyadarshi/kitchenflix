@@ -5,6 +5,7 @@ import { Source_Serif_4 } from 'next/font/google';
 import { getAllProducts, getCategoriesWithStats, getPages, groupCategories } from '@/lib/data';
 import { getSettings, parseLinkLines } from '@/lib/settings';
 import { SiteHeader } from '@/components/SiteHeader';
+import { SiteFooter } from '@/components/SiteFooter';
 import { categoryIcon } from '@/lib/category-icon';
 import '../globals.css';
 
@@ -88,57 +89,19 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
         <main className="mx-auto max-w-7xl overflow-x-hidden px-3 py-5 sm:px-4 sm:py-8">{children}</main>
 
-        <footer className="mt-16 border-t border-slate-200 bg-white py-10 text-sm text-slate-600">
-          <div className="mx-auto max-w-7xl space-y-8 px-4">
-            <div className="grid gap-8 md:grid-cols-5">
-              <div className="md:col-span-2">
-                <p className="text-lg font-extrabold text-slate-900">{s.site_name}</p>
-                <p className="mt-2 text-xs">{s.footer_about}</p>
-                {s.contact_email && (
-                  <p className="mt-2 text-xs">
-                    Email: <a className="font-semibold text-amber-700" href={`mailto:${s.contact_email}`}>{s.contact_email}</a>
-                  </p>
-                )}
-              </div>
-              {grouped.slice(0, 3).map(([group, list]) => (
-                <div key={group}>
-                  <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">{group}</p>
-                  <ul className="space-y-1 text-xs">
-                    {list.map((c) => (
-                      <li key={c.slug}><Link href={`/${c.slug}`} className="hover:text-slate-900">{c.name}</Link></li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-            <div className="grid gap-8 border-t border-slate-100 pt-6 md:grid-cols-2">
-              {budgetLinks.length > 0 && (
-                <div>
-                  <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">By budget</p>
-                  <ul className="space-y-1 text-xs">
-                    {budgetLinks.map((l) => (
-                      <li key={l.url}><Link href={l.url} className="hover:text-slate-900">{l.label}</Link></li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              <div>
-                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">Resources</p>
-                <ul className="space-y-1 text-xs">
-                  <li><Link href="/blog" className="hover:text-slate-900">Buying Guides</Link></li>
-                  <li><Link href="/compare" className="hover:text-slate-900">Compare Products</Link></li>
-                  {footerPages.map((p) => (
-                    <li key={p.slug}><Link href={`/${p.slug}`} className="hover:text-slate-900">{p.title}</Link></li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-            <div className="space-y-1 border-t border-slate-100 pt-6 text-xs text-slate-500">
-              <p className="font-semibold text-slate-700">{s.affiliate_footer}</p>
-              <p>© {new Date().getFullYear()} {s.site_name}</p>
-            </div>
-          </div>
-        </footer>
+        <SiteFooter
+          siteName={s.site_name}
+          about={s.footer_about}
+          email={s.contact_email}
+          whatsappUrl={s.whatsapp_url}
+          affiliate={s.affiliate_footer}
+          groups={grouped.map(([name, list]) => ({
+            name,
+            items: list.map((c) => ({ slug: c.slug, name: c.name, count: c.count, icon: categoryIcon(c), iconSvg: c.iconSvg })),
+          }))}
+          pages={footerPages.map((p) => ({ slug: p.slug, title: p.title }))}
+          budgetLinks={budgetLinks}
+        />
       </body>
     </html>
   );
