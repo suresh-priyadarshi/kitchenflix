@@ -1,9 +1,5 @@
 import Link from 'next/link';
-import { CategoryIcon } from './CategoryIcon';
 import { WhatsAppIcon } from './WhatsAppIcon';
-import type { NavGroup } from './SiteHeader';
-
-const GROUP_ICON: Record<string, string> = { Cooking: '🍳', Kitchen: '🍽️', Home: '🏠' };
 
 const pill =
   'inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-700 transition hover:border-amber-400 hover:bg-amber-50 hover:text-amber-800';
@@ -16,7 +12,6 @@ export function SiteFooter({
   email,
   whatsappUrl,
   affiliate,
-  groups,
   pages,
   budgetLinks,
 }: {
@@ -25,14 +20,13 @@ export function SiteFooter({
   email: string;
   whatsappUrl: string;
   affiliate: string;
-  groups: NavGroup[];
   pages: { slug: string; title: string }[];
   budgetLinks: { label: string; url: string }[];
 }) {
   return (
     <footer className="mt-16 border-t border-slate-200 bg-white text-slate-600">
       <div className="mx-auto max-w-7xl px-4 py-10 md:py-12">
-        <div className="grid gap-10 lg:grid-cols-[1.1fr_1.9fr_1fr] lg:gap-12">
+        <div className={`grid gap-10 lg:gap-12 ${budgetLinks.length > 0 ? 'lg:grid-cols-[1.2fr_1.6fr_1fr]' : 'lg:grid-cols-[1.4fr_1fr]'}`}>
           {/* brand */}
           <div>
             <Link href="/" className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-slate-900">
@@ -58,29 +52,17 @@ export function SiteFooter({
             </div>
           </div>
 
-          {/* categories */}
-          <div>
-            <h3 className={heading}>Shop by category</h3>
-            <div className="space-y-5">
-              {groups.map((g) => (
-                <div key={g.name}>
-                  <p className="mb-2 flex items-center gap-1.5 text-sm font-bold text-slate-800">
-                    <span aria-hidden="true">{GROUP_ICON[g.name] || '🛒'}</span> {g.name}
-                  </p>
-                  <ul className="flex flex-wrap gap-2">
-                    {g.items.map((c) => (
-                      <li key={c.slug}>
-                        <Link href={`/${c.slug}`} className={pill}>
-                          <CategoryIcon emoji={c.icon} svg={c.iconSvg} size={16} className="text-slate-500" />
-                          {c.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+          {/* popular budgets */}
+          {budgetLinks.length > 0 && (
+            <div>
+              <h3 className={heading}>Popular budgets</h3>
+              <ul className="flex flex-wrap gap-2">
+                {budgetLinks.map((l) => (
+                  <li key={l.url}><Link href={l.url} className={pill}>{l.label}</Link></li>
+                ))}
+              </ul>
             </div>
-          </div>
+          )}
 
           {/* links */}
           <div className="grid grid-cols-2 gap-8 lg:grid-cols-1">
@@ -104,17 +86,6 @@ export function SiteFooter({
             )}
           </div>
         </div>
-
-        {budgetLinks.length > 0 && (
-          <div className="mt-10 border-t border-slate-100 pt-6">
-            <h3 className={heading}>Popular budgets</h3>
-            <ul className="flex flex-wrap gap-2">
-              {budgetLinks.map((l) => (
-                <li key={l.url}><Link href={l.url} className={pill}>{l.label}</Link></li>
-              ))}
-            </ul>
-          </div>
-        )}
 
         <div className="mt-10 border-t border-slate-100 pt-6">
           {affiliate && <p className="rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">{affiliate}</p>}

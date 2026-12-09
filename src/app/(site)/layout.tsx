@@ -95,10 +95,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           email={s.contact_email}
           whatsappUrl={s.whatsapp_url}
           affiliate={s.affiliate_footer}
-          groups={grouped.map(([name, list]) => ({
-            name,
-            items: list.map((c) => ({ slug: c.slug, name: c.name, count: c.count, icon: categoryIcon(c), iconSvg: c.iconSvg })),
-          }))}
           pages={footerPages.map((p) => ({ slug: p.slug, title: p.title }))}
           budgetLinks={budgetLinks}
         />
