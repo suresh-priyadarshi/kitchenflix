@@ -1,39 +1,43 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
+import { useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { SCORE_FACTORS, SCORE_NAME } from '@/lib/scoring';
-import { inr, pctOff } from '@/lib/format';
 import type { ProductRecord } from '@/lib/data';
 
-const MAX = 4;
-const PAGE = 12;
+const MAX_SELECTED = 4;
+const SHOW = 10; // how many product buttons are shown at a time
 
 export function CompareClient({ products }: { products: ProductRecord[] }) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const selectedSlugs = (searchParams.get('models') || '').split(',').filter(Boolean);
 
-  const selected = useMemo(() => {
-    const slugs = (searchParams.get('models') || '').split(',').filter(Boolean);
-    const out: ProductRecord[] = [];
-    for (const s of slugs) {
-      const p = products.find((x) => x.slug === s);
-      if (p && !out.includes(p) && out.length < MAX) out.push(p);
+  // most popular first: badges and our picks, then score and number of Amazon reviews
+  const popular = useMemo(() => {
+    const rank = (p: ProductRecord) =>
+      (p.badge ? 1000 : 0) + (p.isEditorPick ? 500 : 0) + p.score.totalScore + Math.min(50, p.amazonReviewCount / 10000);
+    return [...products].sort((a, b) => rank(b) - rank(a));
+  }, [products]);
+
+  const activeProducts =
+    selectedSlugs.length > 0 ? products.filter((p) => selectedSlugs.includes(p.slug)) : popular.slice(0, 3);
+
+  const toggleProduct = (slug: string) => {
+    const current = new Set(activeProducts.map((p) => p.slug));
+    if (current.has(slug)) {
+      if (current.size <= 1) return;
+      current.delete(slug);
+    } else if (current.size < MAX_SELECTED) {
+      current.add(slug);
     }
-    return out;
-  }, [searchParams, products]);
+    router.replace(`/compare?models=${Array.from(current).join(',')}`, { scroll: false });
+  };
 
-  const go = (list: ProductRecord[]) =>
-    router.replace(list.length ? `/compare?models=${list.map((p) => p.slug).join(',')}` : '/compare', { scroll: false });
-  const add = (p: ProductRecord) => selected.length < MAX && go([...selected, p]);
-  const remove = (slug: string) => go(selected.filter((p) => p.slug !== slug));
-
-  // ---------------- picker (search + category, never the whole catalogue at once)
-  const [open, setOpen] = useState(false);
+  // ---------- search + category filter for the product buttons
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
-  const [limit, setLimit] = useState(PAGE);
+  const [all, setAll] = useState(false);
 
   const categories = useMemo(() => {
     const m = new Map<string, string>();
@@ -41,239 +45,159 @@ export function CompareClient({ products }: { products: ProductRecord[] }) {
     return [...m.entries()].map(([slug, name]) => ({ slug, name }));
   }, [products]);
 
-  useEffect(() => {
-    if (open) {
-      setQ('');
-      setLimit(PAGE);
-      setCat(selected[0]?.categorySlug || ''); // compare like with like by default
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  const needle = q.toLowerCase().trim();
+  const matches = popular.filter(
+    (p) =>
+      (!cat || p.categorySlug === cat) &&
+      (!needle || p.title.toLowerCase().includes(needle) || p.brand.toLowerCase().includes(needle) || p.categoryName.toLowerCase().includes(needle))
+  );
+  const picked = matches.filter((p) => activeProducts.some((a) => a.slug === p.slug));
+  const others = matches.filter((p) => !activeProducts.some((a) => a.slug === p.slug));
+  const room = Math.max(0, (all ? others.length : SHOW) - picked.length);
+  const visible = [...picked, ...others.slice(0, all ? others.length : room)];
+  const hiddenCount = matches.length - visible.length;
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
-
-  const results = useMemo(() => {
-    const needle = q.toLowerCase().trim();
-    return products
-      .filter((p) => !selected.some((s) => s.slug === p.slug))
-      .filter((p) => !cat || p.categorySlug === cat)
-      .filter((p) => !needle || p.title.toLowerCase().includes(needle) || p.brand.toLowerCase().includes(needle))
-      .sort((a, b) => b.score.totalScore - a.score.totalScore);
-  }, [products, selected, cat, q]);
-
-  // ---------------- table helpers
+  // every spec name used by the chosen products
   const specKeys = useMemo(() => {
     const keys: string[] = [];
-    selected.forEach((p) => Object.keys(p.specs).forEach((k) => !keys.includes(k) && keys.push(k)));
+    activeProducts.forEach((p) => Object.keys(p.specs).forEach((k) => !keys.includes(k) && keys.push(k)));
     return keys;
-  }, [selected]);
-
-  const best = (vals: number[], dir: 'max' | 'min') => (dir === 'max' ? Math.max(...vals) : Math.min(...vals));
-  const bestCls = 'bg-emerald-50 font-extrabold text-emerald-800';
-  const cellBase = 'p-3.5 align-middle';
-  const labelCell = 'sticky left-0 z-10 bg-white p-3.5 text-sm font-semibold text-slate-600 shadow-[1px_0_0_#e2e8f0]';
-
-  const rows: { label: string; render: (p: ProductRecord) => React.ReactNode; best?: (p: ProductRecord) => boolean }[] = [];
-  if (selected.length > 1) {
-    const minPrice = best(selected.map((p) => p.currentPrice), 'min');
-    const maxScore = best(selected.map((p) => p.score.totalScore), 'max');
-    const maxRating = best(selected.map((p) => parseFloat(p.amazonRating) || 0), 'max');
-    rows.push(
-      { label: 'Price', render: (p) => <span className="text-lg font-black text-slate-900">{inr(p.currentPrice)}</span>, best: (p) => p.currentPrice === minPrice },
-      {
-        label: 'Discount',
-        render: (p) => (pctOff(p.mrp, p.currentPrice) > 0 ? <span className="font-bold text-emerald-700">{pctOff(p.mrp, p.currentPrice)}% off <span className="font-normal text-slate-400 line-through">{inr(p.mrp)}</span></span> : '—'),
-      },
-      { label: SCORE_NAME, render: (p) => <span className="font-extrabold">{p.score.totalScore} / 100</span>, best: (p) => p.score.totalScore === maxScore }
-    );
-    SCORE_FACTORS.forEach((f) => {
-      const top = best(selected.map((p) => p.score[f.key]), 'max');
-      rows.push({ label: `${f.label} (${f.weight}%)`, render: (p) => `${p.score[f.key]}/100`, best: (p) => p.score[f.key] === top });
-    });
-    rows.push({
-      label: 'Amazon rating',
-      render: (p) => `★ ${p.amazonRating} (${p.amazonReviewCount.toLocaleString('en-IN')})`,
-      best: (p) => (parseFloat(p.amazonRating) || 0) === maxRating,
-    });
-    specKeys.forEach((k) => rows.push({ label: k, render: (p) => p.specs[k] || '—' }));
-  }
-
-  const slots = Array.from({ length: MAX }, (_, i) => selected[i] ?? null);
+  }, [activeProducts]);
 
   return (
     <div className="space-y-6">
-      {/* ---------- chosen products ---------- */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {slots.map((p, i) =>
-          p ? (
-            <div key={p.slug} className="relative flex flex-col rounded-2xl border border-slate-200 bg-white p-3">
+      <div className="space-y-3">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            value={q}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setAll(false);
+            }}
+            placeholder="Search a product or brand…"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-900 sm:max-w-sm"
+          />
+          <div className="kf-noscroll -mx-1 flex gap-2 overflow-x-auto px-1">
+            {[{ slug: '', name: 'All categories' }, ...categories].map((c) => (
               <button
-                onClick={() => remove(p.slug)}
-                aria-label={`Remove ${p.title}`}
-                className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-slate-100 text-sm font-bold text-slate-600 hover:bg-rose-100 hover:text-rose-700 cursor-pointer"
+                key={c.slug || 'all'}
+                onClick={() => {
+                  setCat(c.slug);
+                  setAll(false);
+                }}
+                className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                  cat === c.slug ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'
+                }`}
               >
-                ✕
+                {c.name}
               </button>
-              <Link href={`/${p.categorySlug}/${p.slug}`} className="mx-auto flex h-24 w-24 items-center justify-center">
-                {p.images[0] ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.images[0]} alt={p.title} className="h-full w-full object-contain" />
-                ) : (
-                  <span className="text-xs text-slate-400">No image</span>
-                )}
-              </Link>
-              <p className="mt-2 line-clamp-2 text-sm font-bold leading-snug text-slate-900">{p.title}</p>
-              <p className="mt-auto pt-2 text-base font-black text-slate-900">{inr(p.currentPrice)}</p>
-            </div>
-          ) : (
-            <button
-              key={`empty-${i}`}
-              onClick={() => setOpen(true)}
-              className="flex min-h-[170px] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 bg-white/60 p-3 text-slate-500 transition hover:border-amber-400 hover:bg-amber-50 hover:text-amber-800 cursor-pointer"
-            >
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-slate-100 text-2xl font-light">+</span>
-              <span className="text-sm font-bold">Add product</span>
-            </button>
-          )
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {visible.map((p) => {
+            const isSelected = activeProducts.some((a) => a.slug === p.slug);
+            return (
+              <button
+                key={p.slug}
+                onClick={() => toggleProduct(p.slug)}
+                title={p.title}
+                className={`max-w-[280px] truncate rounded-full border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                  isSelected ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'
+                }`}
+              >
+                {isSelected ? '✓ ' : '+ '}
+                {p.brand} — {p.title.replace(new RegExp('^' + p.brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*', 'i'), '')}
+              </button>
+            );
+          })}
+          {visible.length === 0 && <p className="py-2 text-sm text-slate-500">No products found.</p>}
+        </div>
+
+        {hiddenCount > 0 && (
+          <button onClick={() => setAll(true)} className="text-xs font-bold text-amber-700 hover:underline cursor-pointer">
+            Show {hiddenCount} more
+          </button>
+        )}
+        {all && others.length > SHOW && (
+          <button onClick={() => setAll(false)} className="text-xs font-bold text-slate-500 hover:underline cursor-pointer">
+            Show fewer
+          </button>
         )}
       </div>
 
-      {selected.length === 0 && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
-          <p className="text-lg font-extrabold text-slate-900">Pick the products you want to compare</p>
-          <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">Add 2 to 4 products to see scores, prices and specs side by side.</p>
-          <button onClick={() => setOpen(true)} className="mt-4 rounded-xl bg-amber-400 px-6 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300 cursor-pointer">
-            + Add product
-          </button>
-        </div>
-      )}
-
-      {selected.length === 1 && (
-        <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
-          Add at least one more product to see the comparison.
-        </p>
-      )}
-
-      {/* ---------- comparison table ---------- */}
-      {selected.length > 1 && (
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-          <table className="w-full min-w-[560px] text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50">
-              <tr>
-                <th className="sticky left-0 z-10 bg-slate-50 p-3.5 text-xs font-extrabold uppercase tracking-wider text-slate-500 shadow-[1px_0_0_#e2e8f0]">Compare</th>
-                {selected.map((p) => (
-                  <th key={p.slug} className="min-w-[190px] p-3.5 align-top">
-                    <Link href={`/${p.categorySlug}/${p.slug}`} className="line-clamp-2 text-sm font-bold leading-snug text-slate-900 hover:text-amber-700">{p.title}</Link>
-                    <span className="mt-0.5 block text-xs font-medium text-slate-500">{p.brand}</span>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {rows.map((r) => (
-                <tr key={r.label}>
-                  <td className={labelCell}>{r.label}</td>
-                  {selected.map((p) => (
-                    <td key={p.slug} className={`${cellBase} ${r.best?.(p) ? bestCls : 'text-slate-800'}`}>{r.render(p)}</td>
-                  ))}
-                </tr>
+      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <table className="w-full text-left text-sm">
+          <thead className="border-b border-slate-200 bg-slate-50">
+            <tr>
+              <th className="p-4 font-semibold text-slate-600">Metric</th>
+              {activeProducts.map((p) => (
+                <th key={p.slug} className="min-w-[220px] p-4 font-bold text-slate-900">
+                  {p.title}
+                </th>
               ))}
-              <tr>
-                <td className={labelCell}>Buy</td>
-                {selected.map((p) => (
-                  <td key={p.slug} className={cellBase}>
-                    <a
-                      href={p.affiliateUrl}
-                      target="_blank"
-                      rel="nofollow sponsored noopener"
-                      className="inline-block rounded-lg bg-amber-400 px-4 py-2 text-sm font-extrabold text-slate-950 transition hover:bg-amber-300"
-                    >
-                      Buy on Amazon
-                    </a>
-                  </td>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            <tr>
+              <td className="p-4 font-medium text-slate-600">Live Price</td>
+              {activeProducts.map((p) => (
+                <td key={p.slug} className="p-4 text-lg font-bold text-slate-900">
+                  ₹{p.currentPrice.toLocaleString('en-IN')}
+                </td>
+              ))}
+            </tr>
+            <tr>
+              <td className="p-4 font-medium text-slate-600">{SCORE_NAME}</td>
+              {activeProducts.map((p) => (
+                <td key={p.slug} className="p-4">
+                  <span className="rounded-md bg-emerald-50 px-2.5 py-1 font-bold text-emerald-700">{p.score.totalScore} / 100</span>
+                </td>
+              ))}
+            </tr>
+            {SCORE_FACTORS.map((f) => (
+              <tr key={f.key}>
+                <td className="p-4 font-medium text-slate-600">{f.label} ({f.weight}%)</td>
+                {activeProducts.map((p) => (
+                  <td key={p.slug} className="p-4 text-slate-800">{p.score[f.key]}/100</td>
                 ))}
               </tr>
-            </tbody>
-          </table>
-          <p className="border-t border-slate-100 px-4 py-2 text-xs text-slate-400">Green marks the best value in each row.</p>
-        </div>
-      )}
-
-      {/* ---------- picker ---------- */}
-      {open && (
-        <div className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-900/60 sm:items-center sm:p-4" onClick={() => setOpen(false)}>
-          <div className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
-            <div className="space-y-3 border-b border-slate-100 p-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-base font-extrabold text-slate-900">Add a product ({selected.length}/{MAX})</h2>
-                <button onClick={() => setOpen(false)} className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-bold text-slate-700 cursor-pointer">Done</button>
-              </div>
-              <input
-                value={q}
-                onChange={(e) => { setQ(e.target.value); setLimit(PAGE); }}
-                autoFocus
-                placeholder="Search by name or brand…"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-slate-900"
-              />
-              <div className="kf-noscroll -mx-1 flex gap-2 overflow-x-auto px-1">
-                {[{ slug: '', name: 'All' }, ...categories].map((c) => (
-                  <button
-                    key={c.slug || 'all'}
-                    onClick={() => { setCat(c.slug); setLimit(PAGE); }}
-                    className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-semibold cursor-pointer ${cat === c.slug ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'}`}
-                  >
-                    {c.name}
-                  </button>
+            ))}
+            <tr>
+              <td className="p-4 font-medium text-slate-600">Amazon Rating</td>
+              {activeProducts.map((p) => (
+                <td key={p.slug} className="p-4 text-slate-800">
+                  ★ {p.amazonRating} ({p.amazonReviewCount.toLocaleString('en-IN')} reviews)
+                </td>
+              ))}
+            </tr>
+            {specKeys.map((k) => (
+              <tr key={k}>
+                <td className="p-4 font-medium text-slate-600">{k}</td>
+                {activeProducts.map((p) => (
+                  <td key={p.slug} className="p-4 text-slate-800">{p.specs[k] || '—'}</td>
                 ))}
-              </div>
-            </div>
-
-            <div className="flex-1 overflow-y-auto p-3">
-              {results.length === 0 ? (
-                <p className="p-8 text-center text-sm text-slate-500">No products found.</p>
-              ) : (
-                <ul className="space-y-2">
-                  {results.slice(0, limit).map((p) => (
-                    <li key={p.slug}>
-                      <button
-                        onClick={() => { add(p); if (selected.length + 1 >= MAX) setOpen(false); }}
-                        className="flex w-full items-center gap-3 rounded-xl border border-slate-200 p-2.5 text-left transition hover:border-amber-400 hover:bg-amber-50 cursor-pointer"
-                      >
-                        <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-lg border border-slate-100 bg-white">
-                          {p.images[0] ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={p.images[0]} alt="" className="h-full w-full object-contain p-0.5" />
-                          ) : (
-                            <span className="text-[10px] text-slate-400">No image</span>
-                          )}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="line-clamp-2 block text-sm font-bold leading-snug text-slate-900">{p.title}</span>
-                          <span className="block text-xs text-slate-500">{p.brand} · {p.categoryName}</span>
-                        </span>
-                        <span className="shrink-0 text-right">
-                          <span className="block text-sm font-black text-slate-900">{inr(p.currentPrice)}</span>
-                          <span className="block text-xs font-bold text-emerald-700">{p.score.totalScore}/100</span>
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {results.length > limit && (
-                <button onClick={() => setLimit((l) => l + PAGE)} className="mx-auto mt-3 block rounded-lg border border-slate-300 px-5 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">
-                  Show more ({results.length - limit})
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+              </tr>
+            ))}
+            <tr>
+              <td className="p-4 font-medium text-slate-600">Buy Link</td>
+              {activeProducts.map((p) => (
+                <td key={p.slug} className="p-4">
+                  <a
+                    href={p.affiliateUrl}
+                    target="_blank"
+                    rel="nofollow sponsored noopener"
+                    className="inline-block rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 transition hover:bg-amber-400"
+                  >
+                    Check on Amazon →
+                  </a>
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
