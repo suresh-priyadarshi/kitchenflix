@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { getBrands, getCategoriesWithStats, getPosts, getWeeklyPriceDrops } from '@/lib/data';
 import { getSettings } from '@/lib/settings';
-import { fmtDate, inr } from '@/lib/format';
+import { fmtDate, inr, readMinutes } from '@/lib/format';
 import { WhatsAppBox } from '@/components/WhatsAppBox';
 import { categoryIcon } from '@/lib/category-icon';
 import { priceChange } from '@/lib/price-change';
@@ -227,20 +227,33 @@ export default async function HomePage() {
             <h2 className="text-2xl font-bold text-slate-900">Before you buy</h2>
             <Link href="/blog" className="text-sm font-semibold text-amber-700 hover:underline">All guides →</Link>
           </div>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {guides.map((p) => (
-              <Link key={p.slug} href={`/blog/${p.slug}`} className="overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-slate-300">
-                {p.coverImage && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.coverImage} alt="" loading="lazy" className="h-36 w-full object-cover" />
-                )}
-                <div className="p-4">
-                  <p className="text-[11px] text-slate-500">{fmtDate(p.publishedAt)}</p>
-                  <p className="mt-1 text-base font-bold text-slate-900">{p.title}</p>
-                  {p.excerpt && <p className="mt-1 line-clamp-2 text-xs text-slate-600">{p.excerpt}</p>}
-                </div>
-              </Link>
-            ))}
+          <div className="space-y-3">
+            {guides.map((p) => {
+              const categoryName = cats.find((category) => category.slug === p.categorySlug)?.name;
+              return (
+                <Link key={p.slug} href={`/blog/${p.slug}`} className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-amber-300 hover:shadow-sm sm:gap-4 sm:p-4">
+                  <div className="h-20 w-24 shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-amber-100 via-amber-50 to-white sm:h-24 sm:w-32">
+                    {p.coverImage ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={p.coverImage} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    ) : (
+                      <div className="grid h-full place-items-center text-2xl" aria-hidden="true">📘</div>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] font-bold uppercase tracking-wide text-amber-700 sm:text-xs">
+                      {categoryName && <span>{categoryName}</span>}
+                      {categoryName && <span aria-hidden="true" className="text-slate-300">·</span>}
+                      <span className="text-slate-500">{fmtDate(p.publishedAt)}</span>
+                      <span aria-hidden="true" className="text-slate-300">·</span>
+                      <span className="text-slate-500">{readMinutes(p.content)} min read</span>
+                    </div>
+                    <h3 className="mt-1 line-clamp-2 text-sm font-extrabold leading-snug text-slate-900 group-hover:text-amber-700 sm:text-base">{p.title}</h3>
+                    {p.excerpt && <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600 sm:text-sm">{p.excerpt}</p>}
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </section>
       )}
