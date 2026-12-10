@@ -29,7 +29,7 @@ export default async function HomePage() {
       <section aria-labelledby="home-hero-title" className="relative isolate overflow-hidden rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 via-white to-slate-50 p-4 shadow-sm sm:rounded-[1.75rem] sm:p-8 lg:p-10">
         <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-amber-200/40 blur-3xl" />
         <div className="relative grid items-center gap-4 sm:gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
-          <div className="max-w-2xl">
+          <div className="mx-auto max-w-2xl text-center">
             {s.hero_badge && (
               <span className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-white/80 px-2.5 py-1 text-[11px] font-bold text-amber-900 shadow-xs sm:px-3 sm:py-1.5 sm:text-xs">
                 <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber-500" />
@@ -52,7 +52,7 @@ export default async function HomePage() {
               )}
             </div>
             {s.trust_line && (
-              <div className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 border-t border-slate-200/80 pt-3 text-[11px] font-medium leading-relaxed text-slate-600 sm:mt-6 sm:gap-x-2 sm:pt-4 sm:text-sm">
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 border-t border-slate-200/80 pt-3 text-[11px] font-medium leading-relaxed text-slate-600 sm:mt-6 sm:gap-x-2 sm:pt-4 sm:text-sm">
                 <span aria-hidden="true" className="text-emerald-700">✓</span>
                 <span>{s.trust_line}</span>
                 <Link href="/methodology" className="font-bold text-slate-900 underline decoration-amber-400 underline-offset-4 hover:text-amber-800">How we choose</Link>
