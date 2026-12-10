@@ -75,7 +75,12 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
           </Link>
         )}
         <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 md:text-5xl">{post.title}</h1>
-        {post.excerpt && <p className="text-lg leading-relaxed text-slate-600">{post.excerpt}</p>}
+        {post.excerpt && (
+          <aside aria-label="Article summary" className="rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3.5 sm:px-5 sm:py-4">
+            <p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-amber-800">Quick summary</p>
+            <p className="text-[15px] leading-relaxed text-slate-700 sm:text-base">{post.excerpt}</p>
+          </aside>
+        )}
 
         <div className="flex items-center justify-between gap-3 border-y border-slate-200 py-3">
           <div className="flex min-w-0 items-center gap-3">
