@@ -30,8 +30,6 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
   const list = sp.cat ? all.filter((p) => p.categorySlug === sp.cat) : all;
   const usedCats = cats.filter((c) => all.some((p) => p.categorySlug === c.slug));
   const catName = (slug: string) => cats.find((c) => c.slug === slug)?.name;
-  const [featured, ...rest] = list;
-
   const meta = (p: PostRecord) => (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
       <AuthorAvatar name={s.author_name} photo={s.author_photo} size={22} />
@@ -68,36 +66,22 @@ export default async function BlogIndex({ searchParams }: { searchParams: Promis
         <p className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">No articles yet.</p>
       ) : (
         <>
-          {featured && (
-            <Link href={`/blog/${featured.slug}`} className="group grid overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:border-slate-300 hover:shadow-md md:grid-cols-2">
-              <Cover post={featured} className="aspect-[16/9] w-full md:aspect-auto md:h-full md:min-h-[260px]" />
-              <div className="flex flex-col justify-center gap-3 p-5 md:p-8">
-                <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-amber-500 px-3 py-0.5 text-xs font-extrabold text-slate-950">Latest</span>
-                  {catName(featured.categorySlug) && <span className="text-xs font-bold uppercase tracking-wide text-amber-700">{catName(featured.categorySlug)}</span>}
-                </div>
-                <h2 className="text-xl font-extrabold leading-snug text-slate-900 group-hover:text-amber-700 md:text-3xl">{featured.title}</h2>
-                {featured.excerpt && <p className="line-clamp-3 text-sm text-slate-600 md:text-base">{featured.excerpt}</p>}
-                {meta(featured)}
-              </div>
-            </Link>
-          )}
-
-          {rest.length > 0 && (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {rest.map((p) => (
-                <Link key={p.slug} href={`/blog/${p.slug}`} className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:border-slate-300 hover:shadow-md">
-                  <Cover post={p} className="aspect-[16/9] w-full" />
-                  <div className="flex flex-1 flex-col gap-2 p-4">
-                    {catName(p.categorySlug) && <span className="text-xs font-bold uppercase tracking-wide text-amber-700">{catName(p.categorySlug)}</span>}
-                    <h2 className="text-lg font-extrabold leading-snug text-slate-900 group-hover:text-amber-700">{p.title}</h2>
-                    {p.excerpt && <p className="line-clamp-2 text-sm text-slate-600">{p.excerpt}</p>}
-                    <div className="mt-auto pt-2">{meta(p)}</div>
+          <div className="space-y-3">
+            {list.map((p, i) => (
+              <Link key={p.slug} href={`/blog/${p.slug}`} className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 transition hover:border-amber-300 hover:shadow-sm sm:gap-4 sm:p-4">
+                <Cover post={p} className="h-20 w-24 shrink-0 rounded-xl sm:h-24 sm:w-32" />
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    {i === 0 && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-amber-900">Latest</span>}
+                    {catName(p.categorySlug) && <span className="text-[10px] font-bold uppercase tracking-wide text-amber-700 sm:text-xs">{catName(p.categorySlug)}</span>}
                   </div>
-                </Link>
-              ))}
-            </div>
-          )}
+                  <h2 className="line-clamp-2 text-sm font-extrabold leading-snug text-slate-900 group-hover:text-amber-700 sm:text-lg">{p.title}</h2>
+                  {p.excerpt && <p className="line-clamp-2 text-xs leading-relaxed text-slate-600 sm:text-sm">{p.excerpt}</p>}
+                  <div className="pt-1">{meta(p)}</div>
+                </div>
+              </Link>
+            ))}
+          </div>
         </>
       )}
     </div>
