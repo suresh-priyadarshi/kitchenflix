@@ -29,16 +29,16 @@ export default async function HomePage() {
       <section aria-labelledby="home-hero-title" className="relative isolate overflow-hidden rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 via-white to-slate-50 p-4 shadow-sm sm:rounded-[1.75rem] sm:p-8 lg:p-10">
         <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-amber-200/40 blur-3xl" />
         <div className="relative grid items-center gap-4 sm:gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-2xl text-center lg:text-left">
             {s.hero_badge && (
               <span className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-white/80 px-2.5 py-1 text-[11px] font-bold text-amber-900 shadow-xs sm:px-3 sm:py-1.5 sm:text-xs">
                 <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber-500" />
                 {s.hero_badge}
               </span>
             )}
-            <h1 id="home-hero-title" className="mt-3 text-3xl font-extrabold leading-[1.08] tracking-tight text-slate-950 sm:mt-5 sm:text-5xl lg:text-6xl">{s.hero_title}</h1>
+            <h1 id="home-hero-title" className="mt-3 text-[1.7rem] font-extrabold leading-[1.08] tracking-tight text-slate-950 sm:mt-5 sm:text-5xl lg:text-6xl">{s.hero_title}</h1>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:mt-5 sm:text-lg">{s.hero_subtitle}</p>
-            <div className="mt-5 flex flex-col items-center gap-2 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+            <div className="mt-5 flex flex-col items-center gap-2 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-3 lg:justify-start">
               {s.hero_primary_label && (
                 <Link href={s.hero_primary_url || '/compare'} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-center text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-800 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 sm:min-h-12 sm:w-auto sm:px-5 sm:py-3">
                   {s.hero_primary_label}<span aria-hidden="true" className="text-lg leading-none">→</span>
@@ -52,7 +52,7 @@ export default async function HomePage() {
               )}
             </div>
             {s.trust_line && (
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 border-t border-slate-200/80 pt-3 text-[11px] font-medium leading-relaxed text-slate-600 sm:mt-6 sm:gap-x-2 sm:pt-4 sm:text-sm">
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 border-t border-slate-200/80 pt-3 text-[11px] font-medium leading-relaxed text-slate-600 sm:mt-6 sm:gap-x-2 sm:pt-4 sm:text-sm lg:justify-start">
                 <span aria-hidden="true" className="text-emerald-700">✓</span>
                 <span>{s.trust_line}</span>
                 <Link href="/methodology" className="font-bold text-slate-900 underline decoration-amber-400 underline-offset-4 hover:text-amber-800">How we choose</Link>
