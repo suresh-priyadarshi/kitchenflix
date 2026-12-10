@@ -16,11 +16,14 @@ export interface SettingDef {
 export const SETTING_DEFS: SettingDef[] = [
   // ---- Site
   { key: 'site_name', label: 'Site name', type: 'text', group: 'Site', default: 'KitchenFlix.in' },
-  { key: 'site_url', label: 'Site URL (no trailing slash)', type: 'url', group: 'Site', default: 'https://www.kitchenflix.in', help: 'Used in sitemap and SEO tags. Use the www address, exactly as people reach the site.' },
+  { key: 'site_url', label: 'Site URL (no trailing slash)', type: 'url', group: 'Site', default: 'https://kitchenflix.in', help: 'Used in sitemap and SEO tags.' },
+  { key: 'organization_logo', label: 'Organization logo', type: 'image', group: 'Organization profile', default: '', help: 'Choose the official logo used to identify your organization. A square image at least 112×112 pixels is recommended.' },
+  { key: 'organization_same_as', label: 'Official social profile URLs', type: 'textarea', group: 'Organization profile', default: '', help: 'One official profile URL per line (for example Instagram, YouTube, Facebook or LinkedIn). Leave blank for profiles you do not manage.' },
+  { key: 'contact_email', label: 'Public contact email', type: 'text', group: 'Organization profile', default: '' },
+  { key: 'contact_phone', label: 'Public contact phone', type: 'text', group: 'Organization profile', default: '', help: 'Optional. Use a phone number that is publicly listed for your organization.' },
   { key: 'site_description', label: 'Default meta description', type: 'textarea', group: 'Site', default: 'Independent, India-first appliance research. Only models rated 4★ or higher by 100+ Amazon buyers, scored for Indian kitchens.' },
   { key: 'og_image', label: 'Default social share image', type: 'image', group: 'Site', default: '', help: 'Shown when a page is shared on WhatsApp/Facebook (1200×630 is best).' },
   { key: 'footer_about', label: 'Footer intro text', type: 'textarea', group: 'Site', default: 'Independent, India-first appliance research. We compare, score and track prices so you can buy the right product at a fair price.' },
-  { key: 'contact_email', label: 'Contact email', type: 'text', group: 'Site', default: '' },
   // ---- Homepage
   { key: 'hero_badge', label: 'Hero small badge', type: 'text', group: 'Homepage', default: 'Scored for Indian kitchens, not Western ones' },
   { key: 'hero_title', label: 'Hero title', type: 'text', group: 'Homepage', default: 'Find the right appliance for your Indian home' },
@@ -78,4 +81,18 @@ export function parseLinkLines(text: string): { label: string; url: string }[] {
     .map((l) => l.split('|').map((s) => s.trim()))
     .filter((p) => p.length >= 2 && p[0] && p[1])
     .map((p) => ({ label: p[0], url: p[1] }));
+}
+
+export function parseSocialProfileUrls(text: string): string[] {
+  const urls = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  return [...new Set(urls.flatMap((value) => {
+    try {
+      const url = new URL(value);
+      return !url.username && !url.password && (url.protocol === 'https:' || url.protocol === 'http:')
+        ? [url.toString()]
+        : [];
+    } catch {
+      return [];
+    }
+  }))];
 }
