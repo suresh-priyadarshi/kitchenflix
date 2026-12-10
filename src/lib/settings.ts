@@ -16,7 +16,7 @@ export interface SettingDef {
 export const SETTING_DEFS: SettingDef[] = [
   // ---- Site
   { key: 'site_name', label: 'Site name', type: 'text', group: 'Site', default: 'KitchenFlix.in' },
-  { key: 'site_url', label: 'Site URL (no trailing slash)', type: 'url', group: 'Site', default: 'https://kitchenflix.in', help: 'Used in sitemap and SEO tags.' },
+  { key: 'site_url', label: 'Site URL (no trailing slash)', type: 'url', group: 'Site', default: 'https://www.kitchenflix.in', help: 'Used in sitemap and SEO tags. Use the www address, exactly as people reach the site.' },
   { key: 'site_meta_title', label: 'Default meta title', type: 'text', group: 'Site', default: 'KitchenFlix.in — Home & Kitchen Appliances Scored for Indian Homes', help: 'Used as the homepage title and as the fallback title across the site.' },
   { key: 'organization_name', label: 'Organization name', type: 'text', group: 'Organization profile', default: 'KitchenFlix.in', help: 'The public name of your organization used in Organization structured data.' },
   { key: 'organization_logo', label: 'Organization logo', type: 'image', group: 'Organization profile', default: '', help: 'Choose the official logo used to identify your organization. A square image at least 112×112 pixels is recommended.' },
