@@ -26,33 +26,33 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-10 md:space-y-14">
-      <section aria-labelledby="home-hero-title" className="relative isolate overflow-hidden rounded-[1.75rem] border border-amber-100 bg-gradient-to-br from-amber-50 via-white to-slate-50 p-5 shadow-sm sm:p-8 lg:p-10">
+      <section aria-labelledby="home-hero-title" className="relative isolate overflow-hidden rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 via-white to-slate-50 p-4 shadow-sm sm:rounded-[1.75rem] sm:p-8 lg:p-10">
         <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-amber-200/40 blur-3xl" />
-        <div className="relative grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
+        <div className="relative grid items-center gap-4 sm:gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
           <div className="max-w-2xl">
             {s.hero_badge && (
-              <span className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-white/80 px-3 py-1.5 text-xs font-bold text-amber-900 shadow-xs">
+              <span className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-white/80 px-2.5 py-1 text-[11px] font-bold text-amber-900 shadow-xs sm:px-3 sm:py-1.5 sm:text-xs">
                 <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber-500" />
                 {s.hero_badge}
               </span>
             )}
-            <h1 id="home-hero-title" className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">{s.hero_title}</h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">{s.hero_subtitle}</p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <h1 id="home-hero-title" className="mt-3 text-3xl font-extrabold leading-[1.08] tracking-tight text-slate-950 sm:mt-5 sm:text-5xl lg:text-6xl">{s.hero_title}</h1>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:mt-5 sm:text-lg">{s.hero_subtitle}</p>
+            <div className="mt-5 flex flex-col items-center gap-2 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
               {s.hero_primary_label && (
-                <Link href={s.hero_primary_url || '/compare'} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 py-3 text-center text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-800 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900">
+                <Link href={s.hero_primary_url || '/compare'} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-center text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-800 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 sm:min-h-12 sm:w-auto sm:px-5 sm:py-3">
                   {s.hero_primary_label}<span aria-hidden="true" className="text-lg leading-none">→</span>
                 </Link>
               )}
               {s.hero_secondary_label && (
-                <Link href={s.hero_secondary_url || '/#price-drops'} className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white/80 px-5 py-3 text-center text-sm font-bold text-slate-800 transition hover:border-amber-300 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600">
+                <Link href={s.hero_secondary_url || '/#price-drops'} className="inline-flex min-h-9 w-fit items-center justify-center px-2 py-1 text-center text-xs font-bold text-amber-800 underline decoration-amber-300 underline-offset-4 transition hover:text-amber-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 sm:min-h-12 sm:w-auto sm:rounded-xl sm:border sm:border-slate-300 sm:bg-white/80 sm:px-5 sm:py-3 sm:text-sm sm:text-slate-800 sm:no-underline sm:hover:border-amber-300 sm:hover:bg-white">
                   {s.hero_secondary_label}
                   {s.hero_secondary_url.includes('price-drops') ? ` (${drops.length})` : ''}
                 </Link>
               )}
             </div>
             {s.trust_line && (
-              <div className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-slate-200/80 pt-4 text-xs font-medium text-slate-600 sm:text-sm">
+              <div className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 border-t border-slate-200/80 pt-3 text-[11px] font-medium leading-relaxed text-slate-600 sm:mt-6 sm:gap-x-2 sm:pt-4 sm:text-sm">
                 <span aria-hidden="true" className="text-emerald-700">✓</span>
                 <span>{s.trust_line}</span>
                 <Link href="/methodology" className="font-bold text-slate-900 underline decoration-amber-400 underline-offset-4 hover:text-amber-800">How we choose</Link>
@@ -60,16 +60,17 @@ export default async function HomePage() {
             )}
           </div>
 
-          <aside aria-label={`${SCORE_NAME} scoring method`} className="rounded-2xl border border-white/80 bg-white/90 p-5 shadow-lg shadow-slate-900/5 ring-1 ring-slate-200/70 backdrop-blur sm:p-6">
+          <aside aria-label={`${SCORE_NAME} scoring method`} className="rounded-2xl border border-white/80 bg-white/90 p-3.5 shadow-sm ring-1 ring-slate-200/70 backdrop-blur sm:p-6 sm:shadow-lg sm:shadow-slate-900/5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-amber-700">Our review method</p>
-                <h2 className="mt-1 text-xl font-extrabold tracking-tight text-slate-950">{SCORE_NAME}</h2>
+                <p className="hidden text-xs font-extrabold uppercase tracking-[0.16em] text-amber-700 sm:block">Our review method</p>
+                <h2 className="text-base font-extrabold tracking-tight text-slate-950 sm:mt-1 sm:text-xl">{SCORE_NAME}</h2>
+                <p className="mt-0.5 text-[11px] text-slate-500 sm:hidden">Five weighted factors · scored out of 100</p>
               </div>
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-amber-100 text-sm font-black text-amber-900 ring-1 ring-amber-200">100</span>
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-100 text-xs font-black text-amber-900 ring-1 ring-amber-200 sm:h-12 sm:w-12 sm:rounded-2xl sm:text-sm">100</span>
             </div>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">Every model is assessed across five factors, weighted for practical buying decisions.</p>
-            <div className="mt-5 space-y-3.5">
+            <p className="mt-2 hidden text-sm leading-relaxed text-slate-600 sm:block">Every model is assessed across five factors, weighted for practical buying decisions.</p>
+            <div className="mt-5 hidden space-y-3.5 sm:block">
               {SCORE_FACTORS.map((factor) => (
                 <div key={factor.key}>
                   <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
@@ -82,14 +83,14 @@ export default async function HomePage() {
                 </div>
               ))}
             </div>
-            <div className="mt-5 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
-              <div className="rounded-xl bg-slate-50 px-3 py-2.5">
-                <p className="text-lg font-extrabold tabular-nums text-slate-950">{cats.length}</p>
-                <p className="text-[11px] font-semibold text-slate-500">Categories</p>
+            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 sm:mt-5 sm:gap-3 sm:pt-4">
+              <div className="rounded-lg bg-slate-50 px-2.5 py-1.5 sm:rounded-xl sm:px-3 sm:py-2.5">
+                <p className="text-base font-extrabold tabular-nums text-slate-950 sm:text-lg">{cats.length}</p>
+                <p className="text-[10px] font-semibold text-slate-500 sm:text-[11px]">Categories</p>
               </div>
-              <div className="rounded-xl bg-slate-50 px-3 py-2.5">
-                <p className="text-lg font-extrabold tabular-nums text-slate-950">{listedProducts}</p>
-                <p className="text-[11px] font-semibold text-slate-500">Models compared</p>
+              <div className="rounded-lg bg-slate-50 px-2.5 py-1.5 sm:rounded-xl sm:px-3 sm:py-2.5">
+                <p className="text-base font-extrabold tabular-nums text-slate-950 sm:text-lg">{listedProducts}</p>
+                <p className="text-[10px] font-semibold text-slate-500 sm:text-[11px]">Models compared</p>
               </div>
             </div>
           </aside>
