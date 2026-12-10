@@ -16,7 +16,7 @@ export interface SettingDef {
 export const SETTING_DEFS: SettingDef[] = [
   // ---- Site
   { key: 'site_name', label: 'Site name', type: 'text', group: 'Site', default: 'KitchenFlix.in' },
-  { key: 'site_url', label: 'Site URL (no trailing slash)', type: 'url', group: 'Site', default: 'https://kitchenflix.in', help: 'Used in sitemap and SEO tags.' },
+  { key: 'site_url', label: 'Site URL (no trailing slash)', type: 'url', group: 'Site', default: 'https://www.kitchenflix.in', help: 'Used in sitemap and SEO tags. Use the www address, exactly as people reach the site.' },
   { key: 'site_description', label: 'Default meta description', type: 'textarea', group: 'Site', default: 'Independent, India-first appliance research. Only models rated 4★ or higher by 100+ Amazon buyers, scored for Indian kitchens.' },
   { key: 'og_image', label: 'Default social share image', type: 'image', group: 'Site', default: '', help: 'Shown when a page is shared on WhatsApp/Facebook (1200×630 is best).' },
   { key: 'footer_about', label: 'Footer intro text', type: 'textarea', group: 'Site', default: 'Independent, India-first appliance research. We compare, score and track prices so you can buy the right product at a fair price.' },
