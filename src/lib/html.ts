@@ -59,6 +59,11 @@ function cleanAttrs(tag: string, attrString: string): string {
     if (/^\d{1,2}$/.test(attrs.rowspan || '')) out.push(`rowspan="${attrs.rowspan}"`);
   }
 
+  // Keep only the known wrapper class used to make wide content tables scroll safely.
+  if (tag === 'div' && attrs.class?.split(/\s+/).includes('kf-table')) {
+    out.push('class="kf-table"');
+  }
+
   const align = (attrs.style || '').match(/text-align\s*:\s*(left|center|right|justify)/i);
   if (align && !VOID_TAGS.has(tag)) out.push(`style="text-align:${align[1].toLowerCase()}"`);
 
@@ -92,5 +97,14 @@ export function sanitizeHtml(input: string): string {
 // Content can be HTML (from the editor) or older Markdown posts.
 export function renderContent(src: string): string {
   if (!src) return '';
-  return isHtmlContent(src) ? sanitizeHtml(src) : renderMarkdown(src);
+  if (!isHtmlContent(src)) return renderMarkdown(src);
+
+  // The rich text editor emits plain table elements. Wrap those after sanitizing so
+  // the public table styles can provide a bounded horizontal scroll area on phones.
+  const safe = sanitizeHtml(src);
+  return safe.replace(
+    /(<div class="kf-table">[\s\S]*?<\/div>)|(<table\b[\s\S]*?<\/table>)/gi,
+    (match, wrapped: string | undefined, table: string | undefined) =>
+      wrapped || `<div class="kf-table">${table}</div>`
+  );
 }
