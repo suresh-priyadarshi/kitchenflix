@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: base,
     title: {
-      default: `${s.site_name} — Home & Kitchen Appliances Scored for Indian Homes`,
+      default: s.site_meta_title.trim() || `${s.site_name} — Home & Kitchen Appliances Scored for Indian Homes`,
       template: `%s | ${s.site_name}`,
     },
     description: s.site_description,
@@ -76,7 +76,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     '@context': 'https://schema.org',
     '@type': 'Organization',
     '@id': siteUrl ? `${siteUrl}/#organization` : undefined,
-    name: s.site_name,
+    name: s.organization_name.trim() || s.site_name,
     url: siteUrl,
     logo: organizationLogo ? { '@type': 'ImageObject', url: organizationLogo } : undefined,
     sameAs: socialProfiles.length ? socialProfiles : undefined,
