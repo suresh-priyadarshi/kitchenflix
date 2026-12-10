@@ -17,8 +17,10 @@ export const SETTING_DEFS: SettingDef[] = [
   // ---- Site
   { key: 'site_name', label: 'Site name', type: 'text', group: 'Site', default: 'KitchenFlix.in' },
   { key: 'site_url', label: 'Site URL (no trailing slash)', type: 'url', group: 'Site', default: 'https://kitchenflix.in', help: 'Used in sitemap and SEO tags.' },
+  { key: 'site_meta_title', label: 'Default meta title', type: 'text', group: 'Site', default: 'KitchenFlix.in — Home & Kitchen Appliances Scored for Indian Homes', help: 'Used as the homepage title and as the fallback title across the site.' },
+  { key: 'organization_name', label: 'Organization name', type: 'text', group: 'Organization profile', default: 'KitchenFlix.in', help: 'The public name of your organization used in Organization structured data.' },
   { key: 'organization_logo', label: 'Organization logo', type: 'image', group: 'Organization profile', default: '', help: 'Choose the official logo used to identify your organization. A square image at least 112×112 pixels is recommended.' },
-  { key: 'organization_same_as', label: 'Official social profile URLs', type: 'textarea', group: 'Organization profile', default: '', help: 'One official profile URL per line (for example Instagram, YouTube, Facebook or LinkedIn). Leave blank for profiles you do not manage.' },
+  { key: 'organization_same_as', label: 'Official social profiles (name | URL)', type: 'textarea', group: 'Organization profile', default: '', help: 'One per line, for example: Instagram | https://instagram.com/yourprofile. You can also enter a URL by itself. Only official profiles you manage.' },
   { key: 'contact_email', label: 'Public contact email', type: 'text', group: 'Organization profile', default: '' },
   { key: 'contact_phone', label: 'Public contact phone', type: 'text', group: 'Organization profile', default: '', help: 'Optional. Use a phone number that is publicly listed for your organization.' },
   { key: 'site_description', label: 'Default meta description', type: 'textarea', group: 'Site', default: 'Independent, India-first appliance research. Only models rated 4★ or higher by 100+ Amazon buyers, scored for Indian kitchens.' },
@@ -84,7 +86,10 @@ export function parseLinkLines(text: string): { label: string; url: string }[] {
 }
 
 export function parseSocialProfileUrls(text: string): string[] {
-  const urls = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const urls = text.split(/\r?\n/).map((line) => {
+    const parts = line.split('|');
+    return (parts.length > 1 ? parts.slice(1).join('|') : parts[0]).trim();
+  }).filter(Boolean);
   return [...new Set(urls.flatMap((value) => {
     try {
       const url = new URL(value);
