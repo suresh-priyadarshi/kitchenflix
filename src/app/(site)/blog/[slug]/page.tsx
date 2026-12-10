@@ -110,11 +110,6 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
         </div>
       </header>
 
-      {post.coverImage && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={post.coverImage} alt={post.title} className="w-full rounded-2xl border border-slate-200 object-cover" />
-      )}
-
       <div className="text-[17px]">
         <Content markdown={post.content} />
       </div>
