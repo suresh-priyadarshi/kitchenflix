@@ -303,6 +303,8 @@ export async function saveCategoryAction(fd: FormData) {
     name,
     groupName: str(fd, 'groupName') || 'Kitchen',
     startingPrice: num(fd, 'startingPrice', 0),
+    pageTitle: str(fd, 'pageTitle'),
+    shortDescription: str(fd, 'shortDescription').slice(0, 300),
     intro: cleanContent(fd.get('intro')),
     faqs: JSON.stringify(parseFaqs(String(fd.get('faqs') || ''))),
     seoTitle: str(fd, 'seoTitle'),

@@ -91,6 +91,8 @@ const CREATES = [
 const ALTERS = [
   `ALTER TABLE categories ADD COLUMN intro TEXT NULL`,
   `ALTER TABLE categories ADD COLUMN faqs TEXT NULL`,
+  `ALTER TABLE categories ADD COLUMN page_title VARCHAR(255) NOT NULL DEFAULT ''`,
+  `ALTER TABLE categories ADD COLUMN short_description VARCHAR(300) NOT NULL DEFAULT ''`,
   `ALTER TABLE categories ADD COLUMN seo_title VARCHAR(255) NOT NULL DEFAULT ''`,
   `ALTER TABLE categories ADD COLUMN seo_description VARCHAR(300) NOT NULL DEFAULT ''`,
   `ALTER TABLE categories ADD COLUMN sort_order INT NOT NULL DEFAULT 0`,

@@ -53,6 +53,8 @@ export interface CategoryRecord {
   name: string;
   groupName: string;
   startingPrice: number;
+  pageTitle: string;
+  shortDescription: string;
   intro: string;
   faqs: Faq[];
   seoTitle: string;

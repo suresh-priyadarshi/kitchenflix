@@ -16,9 +16,10 @@ export async function categoryMetadata(slug: string): Promise<Metadata> {
   if (!cat) return {};
   const year = new Date().getFullYear();
   return {
-    title: cat.seoTitle || `Best ${cat.name} in India (${year})`,
+    title: cat.seoTitle || cat.pageTitle || `Best ${cat.name} in India (${year})`,
     description:
       cat.seoDescription ||
+      cat.shortDescription ||
       `Compare the best ${cat.name.toLowerCase()} in India, scored for Indian homes with live Amazon prices.`,
     alternates: { canonical: `/${slug}` },
   };
@@ -58,9 +59,9 @@ export async function CategoryView({ slug }: { slug: string }) {
       <header className="rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-amber-50 p-4 md:p-6">
         <div className="min-w-0">
           <h1 className="text-2xl font-extrabold leading-tight text-slate-900 md:text-3xl">
-            Best {category.name} in India ({year})
+            {category.pageTitle || `Best ${category.name} in India (${year})`}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">Every model rated 4★ or higher on Amazon and scored for Indian homes.</p>
+          <p className="mt-1 text-sm text-slate-600">{category.shortDescription || 'Every model rated 4★ or higher on Amazon and scored for Indian homes.'}</p>
           {products.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold">
               <span className="rounded-full bg-white px-3 py-1 text-slate-700 ring-1 ring-slate-200">{products.length} items</span>

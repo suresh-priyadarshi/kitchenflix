@@ -128,6 +128,8 @@ export function categoryFromRow(r: CategoryRow): CategoryRecord {
     name: r.name,
     groupName: r.groupName,
     startingPrice: Number(r.startingPrice),
+    pageTitle: r.pageTitle || '',
+    shortDescription: r.shortDescription || '',
     intro: r.intro || '',
     faqs: parseJson(r.faqs, []),
     seoTitle: r.seoTitle || '',
@@ -143,7 +145,7 @@ export function categoryFromSeed(
   c: { slug: string; name: string; groupName: string; startingPrice: number },
   i: number
 ): CategoryRecord {
-  return { ...c, intro: '', faqs: [], seoTitle: '', seoDescription: '', sortOrder: i, image: '', icon: '', iconSvg: '' };
+  return { ...c, pageTitle: '', shortDescription: '', intro: '', faqs: [], seoTitle: '', seoDescription: '', sortOrder: i, image: '', icon: '', iconSvg: '' };
 }
 
 export function postFromRow(r: PostRow): PostRecord {

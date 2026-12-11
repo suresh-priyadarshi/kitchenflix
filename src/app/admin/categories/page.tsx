@@ -91,6 +91,12 @@ export default async function AdminCategories({
               <Field label="Category image">
                 <ImageField name="image" defaultValue={editing?.image || ''} />
               </Field>
+              <Field label="Category page title" help="Visible page heading. Leave blank to use “Best [category] in India (current year)”." full>
+                <input name="pageTitle" defaultValue={editing?.pageTitle || ''} placeholder={`Best ${editing?.name || 'category'} in India (${new Date().getFullYear()})`} className={inputCls} />
+              </Field>
+              <Field label="Short description under title" help="Visible directly below the category heading. Leave blank to use the default description." full>
+                <textarea name="shortDescription" rows={2} maxLength={300} defaultValue={editing?.shortDescription || ''} placeholder="Every model rated 4★ or higher on Amazon and scored for Indian homes." className={inputCls} />
+              </Field>
               <Field label="Intro / buying advice" help="Shown at the top of the category page. Good for SEO." full>
                 <RichTextEditor key={editing?.id ?? 'new'} name="intro" defaultValue={editing?.intro || ''} minHeight={200} />
               </Field>

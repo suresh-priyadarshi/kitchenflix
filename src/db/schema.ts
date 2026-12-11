@@ -18,6 +18,8 @@ export const categories = mysqlTable('categories', {
   name: varchar('name', { length: 120 }).notNull(),
   groupName: varchar('group_name', { length: 60 }).notNull(), // Cooking | Kitchen | Home
   startingPrice: int('starting_price').default(0).notNull(),
+  pageTitle: varchar('page_title', { length: 255 }).default('').notNull(),
+  shortDescription: varchar('short_description', { length: 300 }).default('').notNull(),
   intro: text('intro'),
   faqs: text('faqs'),
   seoTitle: varchar('seo_title', { length: 255 }).default('').notNull(),
