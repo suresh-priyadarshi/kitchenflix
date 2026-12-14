@@ -7,6 +7,7 @@ import { CategoryListing } from '@/components/CategoryListing';
 import { Faqs, faqJsonLd } from '@/components/Faqs';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { Content } from '@/components/Content';
+import { socialMetadata } from '@/lib/seo-metadata';
 
 
 const BUDGET_STEPS = [1000, 2000, 3000, 5000, 7500, 10000, 15000, 20000, 30000, 50000, 75000, 100000];
@@ -15,13 +16,16 @@ export async function categoryMetadata(slug: string): Promise<Metadata> {
   const cat = (await getAllCategories()).find((c) => c.slug === slug);
   if (!cat) return {};
   const year = new Date().getFullYear();
+  const title = cat.seoTitle || cat.pageTitle || `Best ${cat.name} in India (${year})`;
+  const description =
+    cat.seoDescription ||
+    cat.shortDescription ||
+    `Compare the best ${cat.name.toLowerCase()} in India, scored for Indian homes with live Amazon prices.`;
   return {
-    title: cat.seoTitle || cat.pageTitle || `Best ${cat.name} in India (${year})`,
-    description:
-      cat.seoDescription ||
-      cat.shortDescription ||
-      `Compare the best ${cat.name.toLowerCase()} in India, scored for Indian homes with live Amazon prices.`,
+    title,
+    description,
     alternates: { canonical: `/${slug}` },
+    ...await socialMetadata({ title, description, path: `/${slug}`, image: cat.image }),
   };
 }
 

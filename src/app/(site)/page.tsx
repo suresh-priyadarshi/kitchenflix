@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getBrands, getCategoriesWithStats, getPosts, getWeeklyPriceDrops } from '@/lib/data';
 import { getSettings } from '@/lib/settings';
@@ -9,6 +10,10 @@ import { SCORE_FACTORS, SCORE_NAME } from '@/lib/scoring';
 import { CategoryIcon } from '@/components/CategoryIcon';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+};
 
 const FACTORS = SCORE_FACTORS.map((f) => [f.label, `${f.desc} (${f.weight}%)`] as const);
 

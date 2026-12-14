@@ -1,8 +1,22 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { getAllProducts } from '@/lib/data';
 import { CompareClient } from '@/components/CompareClient';
+import { socialMetadata } from '@/lib/seo-metadata';
 
 export const dynamic = 'force-dynamic';
+
+// Treat model selections as states of the comparator, not separate indexable pages.
+export async function generateMetadata(): Promise<Metadata> {
+  const title = 'Compare Appliances Side by Side in India';
+  const description = 'Compare up to four appliance models side by side by score, specifications, and listed Amazon and Flipkart prices.';
+  return {
+    title,
+    description,
+    alternates: { canonical: '/compare' },
+    ...await socialMetadata({ title, description, path: '/compare' }),
+  };
+}
 
 export default async function ComparePage() {
   const products = await getAllProducts();

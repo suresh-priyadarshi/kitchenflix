@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getAllProducts } from '@/lib/data';
 import { slugify } from '@/lib/format';
 import { CategoryListing } from '@/components/CategoryListing';
+import { socialMetadata } from '@/lib/seo-metadata';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,10 +17,13 @@ export async function generateMetadata({ params }: { params: Promise<{ brand: st
   const { brand } = await params;
   const { name } = await load(brand);
   if (!name) return {};
+  const title = `${name} appliances in India: reviews & prices`;
+  const description = `All ${name} appliances we review, scored for Indian homes with live Amazon prices.`;
   return {
-    title: `${name} appliances in India: reviews & prices`,
-    description: `All ${name} appliances we review, scored for Indian homes with live Amazon prices.`,
+    title,
+    description,
     alternates: { canonical: `/brands/${brand}` },
+    ...await socialMetadata({ title, description, path: `/brands/${brand}` }),
   };
 }
 

@@ -6,14 +6,20 @@ import { fmtDate, readMinutes } from '@/lib/format';
 import type { PostRecord } from '@/lib/types';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { AuthorAvatar } from '@/components/AuthorAvatar';
+import { socialMetadata } from '@/lib/seo-metadata';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Buying guides & comparisons',
-  description: 'Buying guides and comparisons for home and kitchen appliances in India.',
-  alternates: { canonical: '/blog' },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const title = 'Buying guides & comparisons';
+  const description = 'Buying guides and comparisons for home and kitchen appliances in India.';
+  return {
+    title,
+    description,
+    alternates: { canonical: '/blog' },
+    ...await socialMetadata({ title, description, path: '/blog' }),
+  };
+}
 
 function Cover({ post, className }: { post: PostRecord; className: string }) {
   return post.coverImage ? (

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getAllCategories, getProductsByCategory } from '@/lib/data';
 import { inr } from '@/lib/format';
 import { CategoryListing } from '@/components/CategoryListing';
+import { socialMetadata } from '@/lib/seo-metadata';
 
 export function parseBudget(filter: string): number | null {
   const m = filter.match(/^under-(\d{3,7})$/);
@@ -14,10 +15,13 @@ export async function budgetMetadata(slug: string, filter: string): Promise<Meta
   const budget = parseBudget(filter);
   const cat = (await getAllCategories()).find((c) => c.slug === slug);
   if (!cat || !budget) return {};
+  const title = `Best ${cat.name} under ${inr(budget)} in India (${new Date().getFullYear()})`;
+  const description = `The best ${cat.name.toLowerCase()} you can buy in India for under ${inr(budget)}, scored for Indian homes.`;
   return {
-    title: `Best ${cat.name} under ${inr(budget)} in India (${new Date().getFullYear()})`,
-    description: `The best ${cat.name.toLowerCase()} you can buy in India for under ${inr(budget)}, scored for Indian homes.`,
+    title,
+    description,
     alternates: { canonical: `/${slug}/${filter}` },
+    ...await socialMetadata({ title, description, path: `/${slug}/${filter}`, image: cat.image }),
   };
 }
 

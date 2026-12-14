@@ -15,15 +15,18 @@ import { WhatsAppIcon } from '@/components/WhatsAppIcon';
 import { ScoreRing } from '@/components/ScoreRing';
 import { scoreStyle } from '@/lib/score-style';
 import { SCORE_FACTORS, SCORE_NAME } from '@/lib/scoring';
+import { socialMetadata } from '@/lib/seo-metadata';
 
 export async function productMetadata(slug: string): Promise<Metadata> {
   const p = await getProductBySlug(slug);
   if (!p) return {};
+  const title = `${p.title} Review — ${p.score.totalScore}/100`;
+  const description = `${p.title}: ${SCORE_NAME} ${p.score.totalScore}/100. Price ${inr(p.currentPrice)}. ${p.verdict}`.slice(0, 300);
   return {
-    title: `${p.title} Review — ${p.score.totalScore}/100`,
-    description: `${p.title}: ${SCORE_NAME} ${p.score.totalScore}/100. Price ${inr(p.currentPrice)}. ${p.verdict}`.slice(0, 300),
+    title,
+    description,
     alternates: { canonical: `/${p.categorySlug}/${p.slug}` },
-    openGraph: p.images[0] ? { images: [p.images[0]] } : undefined,
+    ...await socialMetadata({ title, description, path: `/${p.categorySlug}/${p.slug}`, image: p.images[0] }),
   };
 }
 

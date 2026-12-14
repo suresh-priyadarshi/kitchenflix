@@ -4,6 +4,7 @@ import Script from 'next/script';
 import { Source_Serif_4 } from 'next/font/google';
 import { getAllProducts, getCategoriesWithStats, getPages, groupCategories } from '@/lib/data';
 import { getSettings, parseLinkLines, parseSocialProfileUrls } from '@/lib/settings';
+import { socialMetadata } from '@/lib/seo-metadata';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { categoryIcon } from '@/lib/category-icon';
@@ -17,6 +18,7 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
+  const title = s.site_meta_title.trim() || `${s.site_name} — Home & Kitchen Appliances Scored for Indian Homes`;
   let base: URL | undefined;
   try {
     base = new URL(s.site_url);
@@ -26,17 +28,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: base,
     title: {
-      default: s.site_meta_title.trim() || `${s.site_name} — Home & Kitchen Appliances Scored for Indian Homes`,
+      default: title,
       template: `%s | ${s.site_name}`,
     },
     description: s.site_description,
-    openGraph: {
-      siteName: s.site_name,
-      locale: 'en_IN',
-      type: 'website',
-      images: s.og_image ? [s.og_image] : undefined,
-    },
-    twitter: { card: 'summary_large_image' },
+    robots: { index: true, follow: true },
+    ...await socialMetadata({ title, description: s.site_description, path: '/', image: s.og_image, titleIncludesSiteName: true }),
     verification: s.gsc_verification ? { google: s.gsc_verification } : undefined,
   };
 }

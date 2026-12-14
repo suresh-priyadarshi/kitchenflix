@@ -8,6 +8,7 @@ import { Content } from '@/components/Content';
 import { Breadcrumb, type Crumb } from '@/components/Breadcrumb';
 import { AuthorAvatar } from '@/components/AuthorAvatar';
 import { WhatsAppIcon } from '@/components/WhatsAppIcon';
+import { socialMetadata } from '@/lib/seo-metadata';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,16 +16,22 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const post = await getPostBySlug(slug);
   if (!post) return {};
+  const settings = await getSettings();
+  const title = post.seoTitle || post.title;
+  const description = post.seoDescription || post.excerpt || settings.site_description;
   return {
-    title: post.seoTitle || post.title,
-    description: post.seoDescription || post.excerpt || undefined,
+    title,
+    description,
     alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: {
+    ...await socialMetadata({
+      title,
+      description,
+      path: `/blog/${post.slug}`,
+      image: post.coverImage,
       type: 'article',
       publishedTime: post.publishedAt,
       modifiedTime: post.updatedAt || post.publishedAt,
-      images: post.coverImage ? [post.coverImage] : undefined,
-    },
+    }),
   };
 }
 
